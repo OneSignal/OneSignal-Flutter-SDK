@@ -4,37 +4,11 @@ Configure the demo Flutter iOS project (`$(DEMO_BUNDLE_ID)`, `com.onesignal.exam
 
 ---
 
-## 1. Podfile
+## 1. Swift Package Manager
 
-Open `ios/Podfile` and make the following changes.
+The demo builds with Swift Package Manager, which is on by default in Flutter 3.44 and newer. There is no `Podfile`. Running `flutter build ios` or `flutter run` generates `Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage` and links it to the Runner target, which pulls in the plugin's `OneSignal-XCFramework` dependency.
 
-**Uncomment the platform line** (or add it if missing):
-
-```ruby
-platform :ios, '15.0'
-```
-
-**Add two new targets** after the `Runner` target block and before `post_install`:
-
-```ruby
-target 'OneSignalNotificationServiceExtension' do
-  use_frameworks!
-  pod 'OneSignalXCFramework', '>= 5.0.0', '< 6.0'
-end
-
-target 'OneSignalWidgetExtension' do
-  use_frameworks!
-  pod 'OneSignalXCFramework', '>= 5.0.0', '< 6.0'
-end
-```
-
-Every target must request the same subspec set, otherwise CocoaPods builds a
-separate `OneSignalXCFramework` variant per set and the extracted frameworks
-collide with `Multiple commands produce`. If you build with
-`ONESIGNAL_DISABLE_LOCATION=true`, the plugin resolves
-`OneSignalXCFramework/OneSignal` plus `OneSignalXCFramework/OneSignalInAppMessages`,
-so both extension targets must declare those two subspecs instead of the
-umbrella pod.
+To build without the location module, set `ONESIGNAL_DISABLE_LOCATION=true` before resolving packages.
 
 ---
 
@@ -171,7 +145,7 @@ The App Group must match the one in `Runner.entitlements`.
 
 Create the `OneSignalWidget/` folder with the following files.
 
-Note: the on-disk folder is `OneSignalWidget` but the Xcode target name is `OneSignalWidgetExtension` (matching the Podfile target).
+Note: the on-disk folder is `OneSignalWidget` but the Xcode target name is `OneSignalWidgetExtension`.
 
 ### Info.plist
 
@@ -403,15 +377,11 @@ The `project.pbxproj` needs native target entries for both extensions. These are
 
 ---
 
-## 6. Install dependencies
-
-Run `flutter pub get` first (the Podfile reads `Generated.xcconfig` which this creates), then `pod install`:
+## 6. Build
 
 ```sh
 flutter pub get
-cd ios && pod install
+flutter build ios --simulator
 ```
 
-This generates the Pods workspace, xcconfig files, and CocoaPods build phases (`[CP] Check Pods Manifest.lock`, `[CP] Embed Pods Frameworks`). Open the `.xcworkspace` file (not `.xcodeproj`) going forward.
-
-Note: avoid setting `CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER` in extension build configurations since CocoaPods provides it via xcconfig.
+Open `ios/Runner.xcworkspace` in Xcode to run on a device.
