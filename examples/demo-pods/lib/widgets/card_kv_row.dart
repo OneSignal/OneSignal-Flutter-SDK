@@ -64,11 +64,8 @@ class CardKvRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final current = value;
     final isSet = current != null && current.isNotEmpty;
-    Widget text = Text(
+    Widget text = _ShrinkToFitText(
       isSet ? current : '—',
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      textAlign: TextAlign.end,
       style: AppText.bodySmall.copyWith(
         color: isSet ? AppColors.osGrey700 : AppColors.osGrey500,
       ),
@@ -90,6 +87,52 @@ class CardKvRow extends StatelessWidget {
           if (copyable && isSet) _CopyButton(label: label, value: current),
         ],
       ),
+    );
+  }
+}
+
+/// Shrinks down to [_minScale] so a full ID fits on one line, then ellipsizes.
+class _ShrinkToFitText extends StatelessWidget {
+  static const _minScale = 0.75;
+
+  final String text;
+  final TextStyle style;
+
+  const _ShrinkToFitText(this.text, {required this.style});
+
+  @override
+  Widget build(BuildContext context) {
+    final measureStyle = DefaultTextStyle.of(context).style.merge(style);
+    final textScaler = MediaQuery.textScalerOf(context);
+    final textDirection = Directionality.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(text: text, style: measureStyle),
+          textDirection: textDirection,
+          textScaler: textScaler,
+          maxLines: 1,
+        )..layout();
+        final fullWidth = painter.width;
+        painter.dispose();
+
+        var fontSize = measureStyle.fontSize!;
+        if (fullWidth > constraints.maxWidth) {
+          final scale = (constraints.maxWidth / fullWidth).clamp(
+            _minScale,
+            1.0,
+          );
+          // Floored so glyph rounding can't push it back over the edge.
+          fontSize = (fontSize * scale * 10).floorToDouble() / 10;
+        }
+        return Text(
+          text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.end,
+          style: style.copyWith(fontSize: fontSize),
+        );
+      },
     );
   }
 }
