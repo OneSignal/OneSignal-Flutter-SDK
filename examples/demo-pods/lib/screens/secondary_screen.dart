@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme.dart';
+
 class SecondaryScreen extends StatelessWidget {
   const SecondaryScreen({super.key});
 
@@ -7,14 +9,13 @@ class SecondaryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Secondary Screen'),
-        centerTitle: true,
-      ),
-      body: Center(
-        child: Text(
+        title: Text(
           'Secondary Screen',
-          style: Theme.of(context).textTheme.headlineMedium,
+          style: AppText.bodyLarge.copyWith(color: Colors.white),
         ),
+      ),
+      body: const Center(
+        child: Text('Secondary Screen', style: AppText.headline),
       ),
     );
   }

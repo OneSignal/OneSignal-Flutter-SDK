@@ -24,7 +24,6 @@ class SmsSection extends StatelessWidget {
       child: Column(
         children: [
           Card(
-            margin: EdgeInsets.zero,
             child: Padding(
               padding: AppSpacing.cardPadding,
               child: CollapsibleList(
@@ -38,7 +37,7 @@ class SmsSection extends StatelessWidget {
           ),
           AppSpacing.gapBox,
           PrimaryButton(
-            label: 'ADD SMS',
+            label: 'Add SMS',
             semanticsLabel: 'add_sms_button',
             onPressed: () async {
               final result = await showDialog<String>(

@@ -20,7 +20,6 @@ class InAppSection extends StatelessWidget {
       sectionKey: 'iam',
       onInfoTap: onInfoTap,
       child: Card(
-        margin: EdgeInsets.zero,
         child: Padding(
           padding: AppSpacing.cardPadding,
           child: ToggleRow(

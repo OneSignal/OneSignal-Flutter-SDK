@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme.dart';
+
 class AppTextField extends TextField {
   const AppTextField({
     super.key,
@@ -8,8 +10,9 @@ class AppTextField extends TextField {
     super.keyboardType,
     super.onChanged,
     super.textAlign,
-    super.style,
+    super.style = AppText.bodyMedium,
     super.maxLines,
+    super.minLines,
     super.autocorrect = false,
     super.enableSuggestions = false,
     super.smartQuotesType = SmartQuotesType.disabled,

@@ -2,6 +2,66 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
+// Rows carry no vertical padding, so the card's padding sets the list's top
+// and bottom edge. The divider sits below center: the row above ends in
+// descender space and the row below starts with ascender space, so equal
+// padding reads as closer to the row above.
+const _dividerAbove = 5.0;
+const _dividerBelow = 1.0;
+const _stateSlotHeight = 20.0;
+const _removeButtonSize = 28.0;
+const _removeIconSize = 16.0;
+
+class _ItemDivider extends StatelessWidget {
+  final double below;
+
+  const _ItemDivider({this.below = _dividerBelow});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(top: _dividerAbove, bottom: below),
+    child: const Divider(height: 1),
+  );
+}
+
+class _RemoveButton extends StatelessWidget {
+  final String identifier;
+  final String label;
+  final VoidCallback onTap;
+
+  const _RemoveButton({
+    required this.identifier,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Transform.translate(
+      // Lines the X up with the card's content edge.
+      offset: const Offset((_removeButtonSize - _removeIconSize) / 2, 0),
+      child: Semantics(
+        identifier: identifier,
+        container: true,
+        button: true,
+        label: label,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: const SizedBox.square(
+            dimension: _removeButtonSize,
+            child: Icon(
+              Icons.close,
+              size: _removeIconSize,
+              color: AppColors.osGrey600,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class PairItem extends StatelessWidget {
   final String sectionKey;
   final String keyText;
@@ -18,46 +78,42 @@ class PairItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  identifier: '${sectionKey}_pair_key_$keyText',
-                  container: true,
-                  child: Text(
-                    keyText,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                identifier: '${sectionKey}_pair_key_$keyText',
+                container: true,
+                child: Text(
+                  keyText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.rowLabel,
                 ),
-                Semantics(
-                  identifier: '${sectionKey}_pair_value_$keyText',
-                  container: true,
-                  child: Text(
-                    valueText,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.copyWith(color: AppColors.osGrey600),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (onDelete != null)
-            Semantics(
-              identifier: '${sectionKey}_remove_$keyText',
-              container: true,
-              child: GestureDetector(
-                onTap: onDelete,
-                child: Icon(Icons.close, size: 18, color: AppColors.osPrimary),
               ),
-            ),
-        ],
-      ),
+              Semantics(
+                identifier: '${sectionKey}_pair_value_$keyText',
+                container: true,
+                child: Text(
+                  valueText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.bodySmall.copyWith(color: AppColors.osGrey600),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (onDelete != null)
+          _RemoveButton(
+            identifier: '${sectionKey}_remove_$keyText',
+            label: 'Remove $keyText',
+            onTap: onDelete!,
+          ),
+      ],
     );
   }
 }
@@ -65,39 +121,37 @@ class PairItem extends StatelessWidget {
 class SingleItem extends StatelessWidget {
   final String sectionKey;
   final String text;
-  final VoidCallback? onDelete;
+  final VoidCallback onDelete;
 
   const SingleItem({
     super.key,
     required this.sectionKey,
     required this.text,
-    this.onDelete,
+    required this.onDelete,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Semantics(
-              identifier: '${sectionKey}_value_$text',
-              container: true,
-              child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            identifier: '${sectionKey}_value_$text',
+            container: true,
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.bodyMedium,
             ),
           ),
-          if (onDelete != null)
-            Semantics(
-              identifier: '${sectionKey}_remove_$text',
-              container: true,
-              child: GestureDetector(
-                onTap: onDelete,
-                child: Icon(Icons.close, size: 18, color: AppColors.osPrimary),
-              ),
-            ),
-        ],
-      ),
+        ),
+        _RemoveButton(
+          identifier: '${sectionKey}_remove_$text',
+          label: 'Remove $text',
+          onTap: onDelete,
+        ),
+      ],
     );
   }
 }
@@ -112,20 +166,19 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = Text(
       text,
-      style: Theme.of(
-        context,
-      ).textTheme.bodyMedium?.copyWith(color: AppColors.osGrey600),
+      style: AppText.bodySmall.copyWith(color: AppColors.osGrey500),
     );
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+    return SizedBox(
+      height: _stateSlotHeight,
       child: Center(
-        child: sectionKey == null
-            ? label
-            : Semantics(
-                identifier: '${sectionKey}_empty',
-                container: true,
-                child: label,
-              ),
+        child:
+            sectionKey == null
+                ? label
+                : Semantics(
+                  identifier: '${sectionKey}_empty',
+                  container: true,
+                  child: label,
+                ),
       ),
     );
   }
@@ -138,16 +191,15 @@ class LoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final indicator = SizedBox(
-      width: 20,
-      height: 20,
+    const indicator = SizedBox.square(
+      dimension: 18,
       child: CircularProgressIndicator(
         strokeWidth: 2,
         color: AppColors.osPrimary,
       ),
     );
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+    return SizedBox(
+      height: _stateSlotHeight,
       child: Center(
         child:
             sectionKey == null
@@ -196,7 +248,7 @@ class PairList extends StatelessWidget {
             valueText: items[i].value,
             onDelete: onDelete != null ? () => onDelete!(items[i].key) : null,
           ),
-          if (i < items.length - 1) const Divider(height: 1),
+          if (i < items.length - 1) const _ItemDivider(),
         ],
       ],
     );
@@ -236,10 +288,16 @@ class _CollapsibleListState extends State<CollapsibleList> {
           : EmptyState(text: widget.emptyText, sectionKey: widget.sectionKey);
     }
 
-    final showAll = _expanded || widget.items.length <= widget.maxVisible;
+    final collapsible = widget.items.length > widget.maxVisible;
     final visibleItems =
-        showAll ? widget.items : widget.items.take(widget.maxVisible).toList();
-    final remaining = widget.items.length - widget.maxVisible;
+        collapsible && !_expanded
+            ? widget.items.take(widget.maxVisible).toList()
+            : widget.items;
+    final hidden = widget.items.length - widget.maxVisible;
+    final linkStyle = AppText.bodyMedium.copyWith(
+      color: AppColors.osPrimary,
+      fontWeight: FontWeight.w500,
+    );
 
     return Column(
       children: [
@@ -250,22 +308,29 @@ class _CollapsibleListState extends State<CollapsibleList> {
             text: visibleItems[i],
             onDelete: () => widget.onDelete(visibleItems[i]),
           ),
-          if (i < visibleItems.length - 1) const Divider(height: 1),
+          if (i < visibleItems.length - 1) const _ItemDivider(),
         ],
-        if (!showAll && remaining > 0)
+        if (collapsible) ...[
+          const _ItemDivider(below: 0),
           GestureDetector(
-            onTap: () => setState(() => _expanded = true),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => _expanded = !_expanded),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Text(
-                '$remaining more',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w500,
-                ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(_expanded ? 'Show less' : '$hidden more', style: linkStyle),
+                  Icon(
+                    _expanded ? Icons.expand_less : Icons.expand_more,
+                    size: 18,
+                    color: AppColors.osPrimary,
+                  ),
+                ],
               ),
             ),
           ),
+        ],
       ],
     );
   }

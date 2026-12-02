@@ -21,7 +21,7 @@ class CustomEventsSection extends StatelessWidget {
       sectionKey: 'custom_events',
       onInfoTap: onInfoTap,
       child: PrimaryButton(
-        label: 'TRACK EVENT',
+        label: 'Track Event',
         semanticsLabel: 'track_event_button',
         onPressed: () async {
           final result = await showDialog<Map<String, dynamic>>(

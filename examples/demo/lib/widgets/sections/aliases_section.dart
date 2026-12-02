@@ -24,7 +24,6 @@ class AliasesSection extends StatelessWidget {
       child: Column(
         children: [
           Card(
-            margin: EdgeInsets.zero,
             child: Padding(
               padding: AppSpacing.cardPadding,
               child: PairList(
@@ -39,7 +38,7 @@ class AliasesSection extends StatelessWidget {
           ButtonGrid(
             children: [
               PrimaryButton(
-                label: 'ADD ALIAS',
+                label: 'Add Alias',
                 semanticsLabel: 'add_alias_button',
                 onPressed: () async {
                   final result = await showDialog<MapEntry<String, String>>(
@@ -58,8 +57,8 @@ class AliasesSection extends StatelessWidget {
                   }
                 },
               ),
-              PrimaryButton(
-                label: 'ADD ALIASES',
+              SecondaryButton(
+                label: 'Add Aliases',
                 semanticsLabel: 'add_multiple_aliases_button',
                 onPressed: () async {
                   final result = await showDialog<Map<String, String>>(

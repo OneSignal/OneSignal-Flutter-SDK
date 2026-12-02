@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 
+import '../config.dart';
 import '../models/in_app_message_type.dart';
 import '../models/notification_type.dart';
 import '../services/log_service.dart';
@@ -26,6 +27,12 @@ class AppViewModel extends ChangeNotifier {
   final PreferencesService _prefs;
 
   AppViewModel(this._apiService, this._prefs);
+
+  static const _statusLabels = {
+    'preparing': 'Preparing',
+    'on_the_way': 'On the Way',
+    'delivered': 'Delivered',
+  };
 
   static const _orderStatuses = [
     {
@@ -59,6 +66,8 @@ class AppViewModel extends ChangeNotifier {
   // App state
   String _appId = '';
   String get appId => _appId;
+
+  bool get usesDefaultAppId => _appId == defaultAppId;
 
   bool _consentRequired = false;
   bool get consentRequired => _consentRequired;
@@ -123,8 +132,7 @@ class AppViewModel extends ChangeNotifier {
 
   String get nextStatusLabel {
     final nextIndex = (_statusIndex + 1) % _orderStatuses.length;
-    final status = _orderStatuses[nextIndex]['status']!;
-    return status.toUpperCase().replaceAll('_', ' ');
+    return _statusLabels[_orderStatuses[nextIndex]['status']]!;
   }
 
   // Data lists
