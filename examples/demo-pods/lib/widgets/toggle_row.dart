@@ -20,30 +20,51 @@ class ToggleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget tile = SwitchListTile(
-      title: Text(label, style: Theme.of(context).textTheme.bodyMedium),
-      subtitle: description != null
-          ? Text(
-              description!,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.osGrey600,
+    final enabled = onChanged != null;
+    Widget row = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: enabled ? () => onChanged!(!value) : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Opacity(
+                    opacity: enabled ? 1 : 0.45,
+                    child: Text(label, style: AppText.rowLabel),
                   ),
-            )
-          : null,
-      value: value,
-      onChanged: onChanged != null ? (v) => onChanged!(v) : null,
-      contentPadding: EdgeInsets.zero,
-      dense: true,
-      visualDensity: VisualDensity.compact,
+                  if (description != null) ...[
+                    const SizedBox(height: 2),
+                    Opacity(
+                      opacity: enabled ? 1 : 0.55,
+                      child: Text(
+                        description!,
+                        style: AppText.bodySmall.copyWith(
+                          color: AppColors.osGrey600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Switch(value: value, onChanged: onChanged),
+          ],
+        ),
+      ),
     );
     if (semanticsLabel != null) {
-      tile = Semantics(
+      row = Semantics(
         identifier: semanticsLabel,
         container: true,
         toggled: value,
-        child: tile,
+        child: row,
       );
     }
-    return tile;
+    return row;
   }
 }

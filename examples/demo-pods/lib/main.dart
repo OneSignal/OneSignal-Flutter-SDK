@@ -1,9 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:provider/provider.dart';
 
+import 'config.dart';
 import 'screens/home_screen.dart';
 import 'services/onesignal_api_service.dart';
 import 'services/log_service.dart';
@@ -11,8 +12,6 @@ import 'services/preferences_service.dart';
 import 'services/tooltip_helper.dart';
 import 'theme.dart';
 import 'viewmodels/app_viewmodel.dart';
-
-const _defaultAppId = '1154c350-e715-4b71-a58b-1b84b6745baa';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,8 +25,17 @@ Future<void> main() async {
   final prefs = PreferencesService();
   await prefs.init();
 
-  final envAppId = dotenv.env['ONESIGNAL_APP_ID']?.trim() ?? '';
-  final appId = envAppId.isNotEmpty ? envAppId : _defaultAppId;
+  final appId = resolveAppId();
+
+  // Draw behind the navigation bar; the main list pads its end instead.
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness: Brightness.dark,
+      systemNavigationBarContrastEnforced: false,
+    ),
+  );
 
   // Initialize OneSignal SDK
   OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
@@ -66,7 +74,7 @@ Future<void> main() async {
   // Register notification listeners
   OneSignal.Notifications.addClickListener((event) {
     LogService.show(
-      'Notification click: ${event.notification.notificationId} '
+      'Notif click: ${event.notification.notificationId} '
       '${event.notification.title ?? ''}',
     );
 
@@ -76,8 +84,8 @@ Future<void> main() async {
 
   OneSignal.Notifications.addForegroundWillDisplayListener((event) {
     LogService.show(
-      'Notification foregroundWillDisplay: '
-      '${event.notification.notificationId} ${event.notification.title ?? ''}',
+      'Notif willDisplay: ${event.notification.notificationId} '
+      '${event.notification.title ?? ''}',
     );
 
     // Uncomment to see the full event object.

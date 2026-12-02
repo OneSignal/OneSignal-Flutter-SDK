@@ -29,7 +29,7 @@ class OneSignalApiService {
   String get appId => _appId;
 
   void setApiKey(String apiKey) => _apiKey = apiKey;
-  bool hasApiKey() => _apiKey.isNotEmpty && _apiKey != 'your_rest_api_key';
+  bool hasApiKey() => _apiKey.isNotEmpty && _apiKey != 'your-onesignal-api-key';
 
   Future<bool> sendNotification(
     NotificationType type,

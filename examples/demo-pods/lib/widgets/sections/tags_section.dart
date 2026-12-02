@@ -24,7 +24,6 @@ class TagsSection extends StatelessWidget {
       child: Column(
         children: [
           Card(
-            margin: EdgeInsets.zero,
             child: Padding(
               padding: AppSpacing.cardPadding,
               child: PairList(
@@ -40,7 +39,7 @@ class TagsSection extends StatelessWidget {
           ButtonGrid(
             children: [
               PrimaryButton(
-                label: 'ADD TAG',
+                label: 'Add Tag',
                 semanticsLabel: 'add_tag_button',
                 onPressed: () async {
                   final result = await showDialog<MapEntry<String, String>>(
@@ -57,8 +56,8 @@ class TagsSection extends StatelessWidget {
                   }
                 },
               ),
-              PrimaryButton(
-                label: 'ADD TAGS',
+              SecondaryButton(
+                label: 'Add Tags',
                 semanticsLabel: 'add_multiple_tags_button',
                 onPressed: () async {
                   final result = await showDialog<Map<String, String>>(
@@ -73,8 +72,8 @@ class TagsSection extends StatelessWidget {
                 },
               ),
               if (vm.tagsList.isNotEmpty) ...[
-                DestructiveButton(
-                  label: 'REMOVE TAGS',
+                SecondaryButton(
+                  label: 'Remove Tags',
                   semanticsLabel: 'remove_tags_button',
                   onPressed: () async {
                     final result = await showDialog<List<String>>(

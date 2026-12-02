@@ -24,7 +24,6 @@ class TriggersSection extends StatelessWidget {
       child: Column(
         children: [
           Card(
-            margin: EdgeInsets.zero,
             child: Padding(
               padding: AppSpacing.cardPadding,
               child: PairList(
@@ -39,7 +38,7 @@ class TriggersSection extends StatelessWidget {
           ButtonGrid(
             children: [
               PrimaryButton(
-                label: 'ADD TRIGGER',
+                label: 'Add Trigger',
                 semanticsLabel: 'add_trigger_button',
                 onPressed: () async {
                   final result = await showDialog<MapEntry<String, String>>(
@@ -55,8 +54,8 @@ class TriggersSection extends StatelessWidget {
                   }
                 },
               ),
-              PrimaryButton(
-                label: 'ADD TRIGGERS',
+              SecondaryButton(
+                label: 'Add Triggers',
                 semanticsLabel: 'add_multiple_triggers_button',
                 onPressed: () async {
                   final result = await showDialog<Map<String, String>>(
@@ -71,8 +70,8 @@ class TriggersSection extends StatelessWidget {
                 },
               ),
               if (vm.triggersList.isNotEmpty) ...[
-                DestructiveButton(
-                  label: 'REMOVE TRIGGERS',
+                SecondaryButton(
+                  label: 'Remove Triggers',
                   semanticsLabel: 'remove_triggers_button',
                   onPressed: () async {
                     final result = await showDialog<List<String>>(
@@ -87,8 +86,8 @@ class TriggersSection extends StatelessWidget {
                     }
                   },
                 ),
-                DestructiveButton(
-                  label: 'CLEAR ALL',
+                SecondaryButton(
+                  label: 'Clear All',
                   semanticsLabel: 'clear_triggers_button',
                   onPressed: vm.clearAllTriggers,
                 ),

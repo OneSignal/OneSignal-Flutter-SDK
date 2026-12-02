@@ -3,8 +3,17 @@ import 'package:flutter/material.dart';
 import '../services/log_service.dart';
 import '../theme.dart';
 
-const _monospace = 'monospace';
-const _entryFontSize = 8.0;
+const _entryFontSize = 9.0;
+const _entryStyle = TextStyle(
+  color: AppColors.osLogText,
+  fontSize: _entryFontSize,
+  height: 1.5,
+);
+const _mutedStyle = TextStyle(color: AppColors.osLogMuted);
+const _timestampStyle = TextStyle(
+  color: AppColors.osLogMuted,
+  fontFeatures: [FontFeature.tabularFigures()],
+);
 
 class LogView extends StatefulWidget {
   const LogView({super.key});
@@ -34,7 +43,7 @@ class _LogViewState extends State<LogView> {
   void _onEntriesChanged() {
     final atEnd =
         !_scrollController.hasClients ||
-        _scrollController.position.extentAfter < _entryFontSize * 2;
+        _scrollController.position.extentAfter < _entryFontSize * 3;
     if (atEnd) _scrollToEnd();
   }
 
@@ -65,7 +74,13 @@ class _LogViewState extends State<LogView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _buildHeader(logs.length),
-                  if (!_collapsed) _buildBody(logs),
+                  if (!_collapsed) ...[
+                    const ColoredBox(
+                      color: AppColors.osLogBorder,
+                      child: SizedBox(height: 1),
+                    ),
+                    _buildBody(logs),
+                  ],
                 ],
               ),
         ),
@@ -74,63 +89,67 @@ class _LogViewState extends State<LogView> {
   }
 
   Widget _buildHeader(int count) {
-    return SizedBox(
-      height: 24,
-      child: Padding(
-        padding: const EdgeInsets.only(left: 16, right: 9),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                'LOGS ($count)',
-                style: const TextStyle(
-                  color: AppColors.osGrey500,
-                  fontFamily: _monospace,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.5,
-                ),
+    return Container(
+      height: 28,
+      color: AppColors.osLogHeader,
+      padding: const EdgeInsets.only(left: 16, right: 8),
+      child: Row(
+        children: [
+          const Text(
+            'Logs',
+            style: TextStyle(
+              color: AppColors.osLogText,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+            decoration: BoxDecoration(
+              color: AppColors.osLogBadge,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              '$count',
+              style: const TextStyle(
+                color: AppColors.osLogMuted,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            _HeaderButton(
-              identifier: 'log_clear_button',
-              label: 'Clear logs',
-              icon: Icons.delete,
-              size: 14,
-              onTap: LogService.clear,
-            ),
-            _HeaderButton(
-              identifier: 'log_toggle_button',
-              label: _collapsed ? 'Expand logs' : 'Collapse logs',
-              icon: _collapsed ? Icons.expand_more : Icons.expand_less,
-              size: 18,
-              onTap: _toggle,
-            ),
-          ],
-        ),
+          ),
+          const Spacer(),
+          _HeaderButton(
+            identifier: 'log_clear_button',
+            label: 'Clear logs',
+            icon: Icons.delete,
+            size: 14,
+            onTap: LogService.clear,
+          ),
+          _HeaderButton(
+            identifier: 'log_toggle_button',
+            label: _collapsed ? 'Expand logs' : 'Collapse logs',
+            icon: _collapsed ? Icons.expand_more : Icons.expand_less,
+            size: 18,
+            onTap: _toggle,
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildBody(List<LogEntry> logs) {
-    const entryStyle = TextStyle(
-      color: AppColors.osLogText,
-      fontFamily: _monospace,
-      fontSize: _entryFontSize,
-      height: 1.4,
-    );
-    const mutedStyle = TextStyle(color: AppColors.osGrey600);
-
     return SizedBox(
       height: 100,
       child: SingleChildScrollView(
         controller: _scrollController,
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (logs.isEmpty)
-              Text('No logs yet', style: entryStyle.merge(mutedStyle)),
+              Text('No logs yet', style: _entryStyle.merge(_mutedStyle)),
             for (final (index, entry) in logs.indexed)
               Semantics(
                 identifier: 'log_entry_$index',
@@ -138,11 +157,11 @@ class _LogViewState extends State<LogView> {
                 child: Text.rich(
                   TextSpan(
                     children: [
-                      TextSpan(text: entry.time, style: mutedStyle),
+                      TextSpan(text: entry.time, style: _timestampStyle),
                       TextSpan(text: ' ${entry.message}'),
                     ],
                   ),
-                  style: entryStyle,
+                  style: _entryStyle,
                 ),
               ),
           ],
@@ -179,11 +198,11 @@ class _HeaderButton extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        // The header is only 24 tall, so widen the target instead.
+        // The header is only 28 tall, so widen the target instead.
         child: SizedBox(
           width: 32,
           height: double.infinity,
-          child: Icon(icon, size: size, color: AppColors.osGrey500),
+          child: Icon(icon, size: size, color: AppColors.osLogMuted),
         ),
       ),
     );

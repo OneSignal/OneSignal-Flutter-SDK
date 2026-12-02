@@ -68,10 +68,18 @@ flutter_launcher_icons:
 - `ONESIGNAL_APP_ID` -- OneSignal app id. Optional; `main.dart` falls back to `1154c350-e715-4b71-a58b-1b84b6745baa` when unset or empty.
 - `ONESIGNAL_API_KEY` -- REST API key used by `OneSignalApiService` for Live Activity update/end and notification sends.
 - `ONESIGNAL_ANDROID_CHANNEL_ID` -- optional Android notification channel id used by the REST send paths.
+- `SHOW_JWT` -- gates the JWT UI per the shared guide's Configuration section. `lib/config.dart` reads it, but nothing uses it yet: the Flutter SDK has no `login(externalId, jwt)`, `updateUserJwt`, JWT invalidated listener, or composite login, so the demo builds none of that UI.
+- `lib/config.dart` also holds `defaultAppId` and `resolveAppId()`. `AppViewModel.usesDefaultAppId` shows the App section's guidance banner only for the shared default app.
+
+### Fonts
+
+Google Sans Flex ships as four static TTFs in `assets/fonts/` (copied from the native Android demo), registered under the `GoogleSansFlex` family in `pubspec.yaml`, with the OFL license at `assets/licenses/GoogleSansFlex-OFL.txt`. `AppTheme.light` sets it as the theme font, so every `Text` inherits it, including the Log View.
 
 ### Theme types
 
-- `lib/theme.dart` exports `AppSpacing`, `AppColors`, and `AppTheme` classes alongside the `AppSnackBar` extension on `BuildContext`.
+- `lib/theme.dart` exports `AppSpacing`, `AppColors` (the styles.md tokens), `AppText` (the styles.md text scale), and `AppTheme` alongside the `AppSnackBar` extension on `BuildContext`.
+- Buttons are `PrimaryButton` and `SecondaryButton` in `lib/widgets/action_button.dart`, both `TextButton`s with an explicit `ButtonStyle`: 40 tall, `MaterialTapTargetSize.shrinkWrap` so they carry no vertical margin, and a 12% black press overlay.
+- Card rows use `CardRow` / `CardKvRow` in `lib/widgets/card_kv_row.dart`. `CardKvRow(copyable: true)` adds the copy button on the App ID, External ID and Push ID rows.
 - `AppTheme.light` is the Material 3 `ThemeData` applied to `MaterialApp`.
 
 ---
@@ -174,14 +182,15 @@ OneSignal.User.addObserver(...)
 - `AppSnackBar` extension on `BuildContext` defined in `lib/theme.dart` exposes `context.showSnackBar(message)`.
 - The extension calls `ScaffoldMessenger.of(this)..hideCurrentSnackBar()..showSnackBar(SnackBar(content: Text(message), duration: _toastDuration))` for replace-on-show behavior.
 - Duration is the file-private constant `const Duration _toastDuration = Duration(seconds: 3);` in `theme.dart`.
-- Section widgets call `context.showSnackBar(...)` from button callbacks, guarded by `if (context.mounted)`. Only Outcomes, Custom Events, and Location check trigger snackbars; everything else uses `debugPrint(...)`. Outcomes and Custom Events call synchronous viewmodel methods then show the snackbar (no `await` on the SDK). Only Location's `CHECK LOCATION SHARED` button truly awaits (`vm.checkLocationShared()`) before showing the result.
+- Section widgets call `context.showSnackBar(...)` from button callbacks, guarded by `if (context.mounted)`. Only Outcomes, Custom Events, Location check, and the copy buttons trigger snackbars; everything else uses `debugPrint(...)`. Outcomes and Custom Events call synchronous viewmodel methods then show the snackbar (no `await` on the SDK). Only Location's `CHECK LOCATION SHARED` button truly awaits (`vm.checkLocationShared()`) before showing the result.
 - The `ChangeNotifier` / viewmodel must not hold snackbar state or expose snackbar messages.
+- The copy buttons skip the snackbar on Android 13+, where the OS shows its own clipboard preview. Flutter has no SDK-version API, so `MainActivity` answers `sdkInt` on the `com.onesignal.sdkdemo/device` method channel.
 
 ### Dialogs
 - The home screen widget owns layout + the tooltip dialog only. Tooltip presentation is via a private method `_showTooltipDialog(BuildContext, String key)` on the home state (`home_screen.dart` line ~44), wired to each section through an `onInfoTap` callback. No `_activeTooltipKey` field, no `ChangeNotifier` involvement.
 - Section action dialogs call `showDialog<T>(context: context, builder: ...)` inline inside each button's `onPressed` handler (see `aliases_section.dart`, `outcomes_section.dart`) and `await` the typed result. Only `HomeScreen` has a private `_show*Dialog` method, and only for the tooltip. No `*Open` booleans are required because Flutter presents dialogs imperatively; the awaited result drives the SDK call + optional `context.showSnackBar(...)`.
 - Shared dialog widgets live in `lib/widgets/dialogs.dart` (or `lib/widgets/dialogs/`). Reuse the single `SingleInputDialog` widget for any one-field input (takes `title`, `fieldLabel`, `confirmLabel`, `semanticsLabel`) -- do not create per-screen one-field dialogs.
-- All dialogs use `insetPadding: EdgeInsets.symmetric(horizontal: 16)` and `SizedBox(width: double.maxFinite)` on content for full-width layout. `MultiSelectRemoveDialog` uses `CheckboxListTile`. `TextEditingController`s are disposed in the dialog's `StatefulWidget`. JSON parsing via `jsonDecode` returns `Map<String, dynamic>` for Track Event.
+- All dialogs build on `AppDialog`, a scrollable `AlertDialog` anchored to the top below the safe area with the styles.md paddings, and `DialogAction` for the action row (`DialogAction.cancel` is osGrey700). Radio and checkbox rows (`OutcomeDialog`, `MultiSelectRemoveDialog`) are compact rows with the whole row tappable; the checkbox keeps the `remove_checkbox_{key}` identifier. `TextEditingController`s are disposed in the dialog's `StatefulWidget`. JSON parsing via `jsonDecode` returns `Map<String, dynamic>` for Track Event.
 - `dialogs.dart` also defines `PairInputDialog`, `MultiPairInputDialog`, `OutcomeDialog`, `TrackEventDialog`, `CustomNotificationDialog`, and `TooltipDialog` beyond `SingleInputDialog` and `MultiSelectRemoveDialog`.
 - The viewmodel must not hold dialog visibility flags or dialog input drafts.
 
@@ -209,6 +218,7 @@ OneSignal.User.addObserver(...)
 examples/demo/
 ├── lib/
 │   ├── main.dart
+│   ├── config.dart
 │   ├── theme.dart
 │   ├── models/
 │   │   ├── user_data.dart
@@ -227,6 +237,7 @@ examples/demo/
 │       ├── section_card.dart
 │       ├── toggle_row.dart
 │       ├── action_button.dart
+│       ├── card_kv_row.dart
 │       ├── app_text_field.dart
 │       ├── list_widgets.dart
 │       ├── dialogs.dart
@@ -247,7 +258,9 @@ examples/demo/
 │           ├── live_activities_section.dart
 │           └── location_section.dart
 ├── assets/
-│   └── onesignal_logo.svg
+│   ├── onesignal_logo.svg
+│   ├── fonts/
+│   └── licenses/
 ├── android/
 │   └── app/
 │       └── build.gradle.kts

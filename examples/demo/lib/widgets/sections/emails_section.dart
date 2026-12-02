@@ -24,7 +24,6 @@ class EmailsSection extends StatelessWidget {
       child: Column(
         children: [
           Card(
-            margin: EdgeInsets.zero,
             child: Padding(
               padding: AppSpacing.cardPadding,
               child: CollapsibleList(
@@ -38,7 +37,7 @@ class EmailsSection extends StatelessWidget {
           ),
           AppSpacing.gapBox,
           PrimaryButton(
-            label: 'ADD EMAIL',
+            label: 'Add Email',
             semanticsLabel: 'add_email_button',
             onPressed: () async {
               final result = await showDialog<String>(

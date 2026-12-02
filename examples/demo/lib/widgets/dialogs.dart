@@ -6,9 +6,171 @@ import '../services/tooltip_helper.dart';
 import '../theme.dart';
 import 'app_text_field.dart';
 
-/// Dialog doesn't apply the top safe area, so top-anchored dialogs add it.
-EdgeInsets dialogInsets(BuildContext context) =>
-    EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 24, 16, 24);
+const _fieldGap = SizedBox(height: 12);
+
+/// Shared dialog chrome per styles.md "Dialogs": top-anchored below the safe
+/// area, 20 content padding, compact action row.
+class AppDialog extends StatelessWidget {
+  final String title;
+  final String? titleIdentifier;
+  final Widget content;
+  final List<Widget> actions;
+
+  const AppDialog({
+    super.key,
+    required this.title,
+    this.titleIdentifier,
+    required this.content,
+    required this.actions,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    Widget titleText = Text(title);
+    if (titleIdentifier != null) {
+      titleText = Semantics(
+        identifier: titleIdentifier,
+        container: true,
+        child: titleText,
+      );
+    }
+    return AlertDialog(
+      // Dialog doesn't apply the top safe area, so top-anchored dialogs add it.
+      insetPadding: EdgeInsets.fromLTRB(
+        16,
+        MediaQuery.paddingOf(context).top + 24,
+        16,
+        24,
+      ),
+      scrollable: true,
+      titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      contentPadding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+      actionsPadding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+      title: titleText,
+      content: SizedBox(width: double.maxFinite, child: content),
+      actions: actions,
+    );
+  }
+}
+
+class DialogAction extends StatelessWidget {
+  final String label;
+  final VoidCallback? onPressed;
+  final String? identifier;
+  final bool isCancel;
+
+  const DialogAction({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.identifier,
+    this.isCancel = false,
+  });
+
+  const DialogAction.cancel({super.key, required this.onPressed})
+    : label = 'Cancel',
+      identifier = null,
+      isCancel = true;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget button = TextButton(
+      onPressed: onPressed,
+      style:
+          isCancel
+              ? TextButton.styleFrom(foregroundColor: AppColors.osGrey700)
+              : null,
+      child: Text(label),
+    );
+    if (identifier != null) {
+      button = Semantics(
+        identifier: identifier,
+        container: true,
+        button: true,
+        child: button,
+      );
+    }
+    return button;
+  }
+}
+
+/// A radio or checkbox row per styles.md "Radio and Checkbox Rows": the
+/// control sits on the content edge and the whole row is tappable.
+class _ChoiceRow extends StatelessWidget {
+  final Widget control;
+  final String label;
+  final VoidCallback onTap;
+
+  const _ChoiceRow({
+    required this.control,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            SizedBox.square(dimension: 20, child: control),
+            const SizedBox(width: 12),
+            Expanded(child: Text(label, style: AppText.bodyLarge)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+const _compactControl = VisualDensity(
+  horizontal: VisualDensity.minimumDensity,
+  vertical: VisualDensity.minimumDensity,
+);
+
+class _InputField extends StatelessWidget {
+  final String identifier;
+  final TextEditingController controller;
+  final String label;
+  final TextInputType? keyboardType;
+  final String? hint;
+  final String? errorText;
+  final int? maxLines;
+  final ValueChanged<String>? onChanged;
+
+  const _InputField({
+    required this.identifier,
+    required this.controller,
+    required this.label,
+    this.keyboardType,
+    this.hint,
+    this.errorText,
+    this.maxLines = 1,
+    this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      identifier: identifier,
+      container: true,
+      child: AppTextField(
+        controller: controller,
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: hint,
+          errorText: errorText,
+        ),
+        keyboardType: keyboardType,
+        maxLines: maxLines,
+        onChanged: onChanged,
+      ),
+    );
+  }
+}
 
 // Single input dialog (login, email, sms)
 class SingleInputDialog extends StatefulWidget {
@@ -42,37 +204,24 @@ class _SingleInputDialogState extends State<SingleInputDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      insetPadding: dialogInsets(context),
-      title: Text(widget.title),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: Semantics(
-          identifier: widget.semanticsLabel ?? '${widget.fieldLabel}_input',
-          container: true,
-          child: AppTextField(
-            controller: _controller,
-            decoration: InputDecoration(labelText: widget.fieldLabel),
-            keyboardType: widget.keyboardType,
-            onChanged: (_) => setState(() {}),
-          ),
-        ),
+    return AppDialog(
+      title: widget.title,
+      content: _InputField(
+        identifier: widget.semanticsLabel ?? '${widget.fieldLabel}_input',
+        controller: _controller,
+        label: widget.fieldLabel,
+        keyboardType: widget.keyboardType,
+        onChanged: (_) => setState(() {}),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        Semantics(
+        DialogAction.cancel(onPressed: () => Navigator.pop(context)),
+        DialogAction(
+          label: widget.confirmLabel,
           identifier: 'singleinput_confirm_button',
-          container: true,
-          button: true,
-          child: TextButton(
-            onPressed: _controller.text.isEmpty
-                ? null
-                : () => Navigator.pop(context, _controller.text),
-            child: Text(widget.confirmLabel),
-          ),
+          onPressed:
+              _controller.text.isEmpty
+                  ? null
+                  : () => Navigator.pop(context, _controller.text),
         ),
       ],
     );
@@ -116,57 +265,43 @@ class _PairInputDialogState extends State<PairInputDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      insetPadding: dialogInsets(context),
-      title: Text(widget.title),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                identifier: widget.keySemanticsLabel ?? '${widget.keyLabel}_input',
-                container: true,
-                child: AppTextField(
-                  controller: _keyController,
-                  decoration: InputDecoration(labelText: widget.keyLabel),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
+    return AppDialog(
+      title: widget.title,
+      content: Row(
+        children: [
+          Expanded(
+            child: _InputField(
+              identifier:
+                  widget.keySemanticsLabel ?? '${widget.keyLabel}_input',
+              controller: _keyController,
+              label: widget.keyLabel,
+              onChanged: (_) => setState(() {}),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Semantics(
-                identifier: widget.valueSemanticsLabel ?? '${widget.valueLabel}_input',
-                container: true,
-                child: AppTextField(
-                  controller: _valueController,
-                  decoration: InputDecoration(labelText: widget.valueLabel),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: _InputField(
+              identifier:
+                  widget.valueSemanticsLabel ?? '${widget.valueLabel}_input',
+              controller: _valueController,
+              label: widget.valueLabel,
+              onChanged: (_) => setState(() {}),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        Semantics(
+        DialogAction.cancel(onPressed: () => Navigator.pop(context)),
+        DialogAction(
+          label: 'Add',
           identifier: 'singlepair_confirm_button',
-          container: true,
-          button: true,
-          child: TextButton(
-            onPressed: _isValid
-                ? () => Navigator.pop(
-                      context,
-                      MapEntry(_keyController.text, _valueController.text),
-                    )
-                : null,
-            child: const Text('Add'),
-          ),
+          onPressed:
+              _isValid
+                  ? () => Navigator.pop(
+                    context,
+                    MapEntry(_keyController.text, _valueController.text),
+                  )
+                  : null,
         ),
       ],
     );
@@ -202,10 +337,7 @@ class _MultiPairInputDialogState extends State<MultiPairInputDialog> {
 
   @override
   void dispose() {
-    for (final c in _keyControllers) {
-      c.dispose();
-    }
-    for (final c in _valueControllers) {
+    for (final c in [..._keyControllers, ..._valueControllers]) {
       c.dispose();
     }
     super.dispose();
@@ -222,10 +354,8 @@ class _MultiPairInputDialogState extends State<MultiPairInputDialog> {
   }
 
   void _removeRow(int index) {
-    _keyControllers[index].dispose();
-    _valueControllers[index].dispose();
-    _keyControllers.removeAt(index);
-    _valueControllers.removeAt(index);
+    _keyControllers.removeAt(index).dispose();
+    _valueControllers.removeAt(index).dispose();
     setState(() {});
   }
 
@@ -241,80 +371,65 @@ class _MultiPairInputDialogState extends State<MultiPairInputDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      insetPadding: dialogInsets(context),
-      title: Text(widget.title),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i < _keyControllers.length; i++) ...[
-                if (i > 0) const Divider(),
-                Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      identifier: 'multipair_key_$i',
-                      container: true,
-                      child: AppTextField(
-                        controller: _keyControllers[i],
-                        decoration: InputDecoration(
-                          labelText: widget.keyLabel,
-                          isDense: true,
-                        ),
-                      ),
-                    ),
+    return AppDialog(
+      title: widget.title,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < _keyControllers.length; i++) ...[
+            if (i > 0) const Divider(height: 25),
+            Row(
+              children: [
+                Expanded(
+                  child: _InputField(
+                    identifier: 'multipair_key_$i',
+                    controller: _keyControllers[i],
+                    label: widget.keyLabel,
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Semantics(
-                      identifier: 'multipair_value_$i',
-                      container: true,
-                      child: AppTextField(
-                        controller: _valueControllers[i],
-                        decoration: InputDecoration(
-                          labelText: widget.valueLabel,
-                          isDense: true,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (_keyControllers.length > 1)
-                    IconButton(
-                      icon: const Icon(Icons.close, size: 20),
-                      onPressed: () => _removeRow(i),
-                    ),
-                ],
-              ),
-            ],
-              Semantics(
-                identifier: 'multipair_add_row_button',
-                container: true,
-                button: true,
-                child: TextButton.icon(
-                  onPressed: _addRow,
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add Row'),
                 ),
-              ),
-            ],
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _InputField(
+                    identifier: 'multipair_value_$i',
+                    controller: _valueControllers[i],
+                    label: widget.valueLabel,
+                  ),
+                ),
+                if (_keyControllers.length > 1)
+                  IconButton(
+                    icon: const Icon(
+                      Icons.close,
+                      size: 20,
+                      color: AppColors.osGrey600,
+                    ),
+                    tooltip: 'Remove row',
+                    onPressed: () => _removeRow(i),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 4),
+          Semantics(
+            identifier: 'multipair_add_row_button',
+            container: true,
+            button: true,
+            child: TextButton.icon(
+              onPressed: _addRow,
+              icon: const Icon(Icons.add, size: 18),
+              label: const Text('Add Row'),
+            ),
           ),
-        ),
+        ],
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        Semantics(
+        DialogAction.cancel(onPressed: () => Navigator.pop(context)),
+        DialogAction(
+          label: 'Add All',
           identifier: 'multipair_confirm_button',
-          container: true,
-          button: true,
-          child: TextButton(
-            onPressed: _allValid
-                ? () {
+          onPressed:
+              _allValid
+                  ? () {
                     final pairs = <String, String>{};
                     for (var i = 0; i < _keyControllers.length; i++) {
                       pairs[_keyControllers[i].text] =
@@ -322,9 +437,7 @@ class _MultiPairInputDialogState extends State<MultiPairInputDialog> {
                     }
                     Navigator.pop(context, pairs);
                   }
-                : null,
-            child: const Text('Add All'),
-          ),
+                  : null,
         ),
       ],
     );
@@ -350,55 +463,45 @@ class MultiSelectRemoveDialog extends StatefulWidget {
 class _MultiSelectRemoveDialogState extends State<MultiSelectRemoveDialog> {
   final Set<String> _selected = {};
 
+  void _toggle(String key) {
+    setState(() {
+      if (!_selected.remove(key)) _selected.add(key);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      insetPadding: dialogInsets(context),
-      title: Text(widget.title),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: widget.items.map((item) {
-              return Semantics(
+    return AppDialog(
+      title: widget.title,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final item in widget.items)
+            _ChoiceRow(
+              label: item.key,
+              onTap: () => _toggle(item.key),
+              control: Semantics(
                 identifier: 'remove_checkbox_${item.key}',
                 container: true,
-                child: CheckboxListTile(
-                  title: Text(item.key),
+                child: Checkbox(
                   value: _selected.contains(item.key),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  onChanged: (checked) {
-                    setState(() {
-                      if (checked == true) {
-                        _selected.add(item.key);
-                      } else {
-                        _selected.remove(item.key);
-                      }
-                    });
-                  },
-                  contentPadding: EdgeInsets.zero,
+                  onChanged: (_) => _toggle(item.key),
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: _compactControl,
                 ),
-              );
-            }).toList(),
-          ),
-        ),
+              ),
+            ),
+        ],
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        Semantics(
+        DialogAction.cancel(onPressed: () => Navigator.pop(context)),
+        DialogAction(
+          label: 'Remove (${_selected.length})',
           identifier: 'multiselect_confirm_button',
-          container: true,
-          button: true,
-          child: TextButton(
-            onPressed: _selected.isEmpty
-                ? null
-                : () => Navigator.pop(context, _selected.toList()),
-            child: Text('Remove (${_selected.length})'),
-          ),
+          onPressed:
+              _selected.isEmpty
+                  ? null
+                  : () => Navigator.pop(context, _selected.toList()),
         ),
       ],
     );
@@ -435,105 +538,92 @@ class _OutcomeDialogState extends State<OutcomeDialog> {
     return true;
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      insetPadding: dialogInsets(context),
-      title: const Text('Send Outcome'),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              RadioGroup<OutcomeType>(
-                groupValue: _type,
-                onChanged: (v) => setState(() { if (v != null) _type = v; }),
-                child: Column(
-                  children: [
-                    Semantics(
-                      identifier: 'outcome_type_normal_radio',
-                      container: true,
-                      button: true,
-                      child: RadioListTile<OutcomeType>(
-                        title: const Text('Normal Outcome'),
-                        value: OutcomeType.normal,
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                    ),
-                    Semantics(
-                      identifier: 'outcome_type_unique_radio',
-                      container: true,
-                      button: true,
-                      child: RadioListTile<OutcomeType>(
-                        title: const Text('Unique Outcome'),
-                        value: OutcomeType.unique,
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                    ),
-                    Semantics(
-                      identifier: 'outcome_type_value_radio',
-                      container: true,
-                      button: true,
-                      child: RadioListTile<OutcomeType>(
-                        title: const Text('Outcome with Value'),
-                        value: OutcomeType.withValue,
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              Semantics(
-                identifier: 'outcome_name_input',
-                container: true,
-                child: AppTextField(
-                  controller: _nameController,
-                  decoration: const InputDecoration(labelText: 'Outcome Name'),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-              if (_type == OutcomeType.withValue) ...[
-                const SizedBox(height: 12),
-                Semantics(
-                  identifier: 'outcome_value_input',
-                  container: true,
-                  child: AppTextField(
-                    controller: _valueController,
-                    decoration: const InputDecoration(labelText: 'Value'),
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    onChanged: (_) => setState(() {}),
-                  ),
-                ),
-              ],
-            ],
-          ),
+  Widget _radio(OutcomeType type, String label, String identifier) {
+    return Semantics(
+      identifier: identifier,
+      container: true,
+      button: true,
+      child: _ChoiceRow(
+        label: label,
+        onTap: () => setState(() => _type = type),
+        control: Radio<OutcomeType>(
+          value: type,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          visualDensity: _compactControl,
         ),
       ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppDialog(
+      title: 'Send Outcome',
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RadioGroup<OutcomeType>(
+            groupValue: _type,
+            onChanged: (v) => setState(() => _type = v ?? _type),
+            child: Column(
+              children: [
+                _radio(
+                  OutcomeType.normal,
+                  'Normal Outcome',
+                  'outcome_type_normal_radio',
+                ),
+                _radio(
+                  OutcomeType.unique,
+                  'Unique Outcome',
+                  'outcome_type_unique_radio',
+                ),
+                _radio(
+                  OutcomeType.withValue,
+                  'Outcome with Value',
+                  'outcome_type_value_radio',
+                ),
+              ],
+            ),
+          ),
+          _fieldGap,
+          _InputField(
+            identifier: 'outcome_name_input',
+            controller: _nameController,
+            label: 'Outcome Name',
+            onChanged: (_) => setState(() {}),
+          ),
+          if (_type == OutcomeType.withValue) ...[
+            _fieldGap,
+            _InputField(
+              identifier: 'outcome_value_input',
+              controller: _valueController,
+              label: 'Value',
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+        ],
+      ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        Semantics(
+        DialogAction.cancel(onPressed: () => Navigator.pop(context)),
+        DialogAction(
+          label: 'Send',
           identifier: 'outcome_send_button',
-          container: true,
-          child: TextButton(
-            onPressed: _isValid
-                ? () {
+          onPressed:
+              _isValid
+                  ? () {
                     Navigator.pop(context, {
                       'type': _type,
                       'name': _nameController.text,
-                      'value': _type == OutcomeType.withValue
-                          ? double.parse(_valueController.text)
-                          : null,
+                      'value':
+                          _type == OutcomeType.withValue
+                              ? double.parse(_valueController.text)
+                              : null,
                     });
                   }
-                : null,
-            child: const Text('Send'),
-          ),
+                  : null,
         ),
       ],
     );
@@ -583,67 +673,49 @@ class _TrackEventDialogState extends State<TrackEventDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      insetPadding: dialogInsets(context),
-      title: const Text('Custom Event'),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Semantics(
-                identifier: 'event_name_input',
-                container: true,
-                child: AppTextField(
-                  controller: _nameController,
-                  decoration: const InputDecoration(labelText: 'Event Name'),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Semantics(
-                identifier: 'event_properties_input',
-                container: true,
-                child: AppTextField(
-                  controller: _propsController,
-                  decoration: InputDecoration(
-                    labelText: 'Properties (optional, JSON)',
-                    hintText: '{"key": "value"}',
-                    errorText: _jsonError,
-                  ),
-                  maxLines: 3,
-                  onChanged: _validateJson,
-                ),
-              ),
-            ],
+    return AppDialog(
+      title: 'Custom Event',
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _InputField(
+            identifier: 'event_name_input',
+            controller: _nameController,
+            label: 'Event Name',
+            onChanged: (_) => setState(() {}),
           ),
-        ),
+          _fieldGap,
+          _InputField(
+            identifier: 'event_properties_input',
+            controller: _propsController,
+            label: 'Properties (optional, JSON)',
+            hint: '{"key": "value"}',
+            errorText: _jsonError,
+            maxLines: 3,
+            onChanged: _validateJson,
+          ),
+        ],
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        Semantics(
+        DialogAction.cancel(onPressed: () => Navigator.pop(context)),
+        DialogAction(
+          label: 'Track',
           identifier: 'event_track_button',
-          container: true,
-          child: TextButton(
-            onPressed: _isValid
-                ? () {
+          onPressed:
+              _isValid
+                  ? () {
                     Map<String, dynamic>? props;
                     if (_propsController.text.isNotEmpty) {
-                      props = jsonDecode(_propsController.text)
-                          as Map<String, dynamic>;
+                      props =
+                          jsonDecode(_propsController.text)
+                              as Map<String, dynamic>;
                     }
                     Navigator.pop(context, {
                       'name': _nameController.text,
                       'properties': props,
                     });
                   }
-                : null,
-            child: const Text('Track'),
-          ),
+                  : null,
         ),
       ],
     );
@@ -675,41 +747,37 @@ class _CustomNotificationDialogState extends State<CustomNotificationDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      insetPadding: dialogInsets(context),
-      title: const Text('Custom Notification'),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppTextField(
-              controller: _titleController,
-              decoration: const InputDecoration(labelText: 'Title'),
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: 12),
-            AppTextField(
-              controller: _bodyController,
-              decoration: const InputDecoration(labelText: 'Body'),
-              onChanged: (_) => setState(() {}),
-            ),
-          ],
-        ),
+    return AppDialog(
+      title: 'Custom Notification',
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _InputField(
+            identifier: 'custom_notification_title_input',
+            controller: _titleController,
+            label: 'Title',
+            onChanged: (_) => setState(() {}),
+          ),
+          _fieldGap,
+          _InputField(
+            identifier: 'custom_notification_body_input',
+            controller: _bodyController,
+            label: 'Body',
+            onChanged: (_) => setState(() {}),
+          ),
+        ],
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        TextButton(
-          onPressed: _isValid
-              ? () => Navigator.pop(context, {
+        DialogAction.cancel(onPressed: () => Navigator.pop(context)),
+        DialogAction(
+          label: 'Send',
+          onPressed:
+              _isValid
+                  ? () => Navigator.pop(context, {
                     'title': _titleController.text,
                     'body': _bodyController.text,
                   })
-              : null,
-          child: const Text('Send'),
+                  : null,
         ),
       ],
     );
@@ -724,61 +792,50 @@ class TooltipDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      insetPadding: dialogInsets(context),
-      title: Semantics(
-        identifier: 'tooltip_title',
-        container: true,
-        child: Text(tooltip.title),
-      ),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                identifier: 'tooltip_description',
-                container: true,
-                child: Text(tooltip.description),
-              ),
-              if (tooltip.options != null && tooltip.options!.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                ...tooltip.options!.map((option) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            option.name,
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                          ),
-                          Text(
-                            option.description,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: AppColors.osGrey600,
-                                ),
-                          ),
-                        ],
-                      ),
-                    )),
-              ],
-            ],
+    final options = tooltip.options ?? const [];
+    return AppDialog(
+      title: tooltip.title,
+      titleIdentifier: 'tooltip_title',
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            identifier: 'tooltip_description',
+            container: true,
+            child: Text(tooltip.description, style: AppText.bodyMedium),
           ),
-        ),
+          if (options.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            for (final option in options)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      option.name,
+                      style: AppText.bodyMedium.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      option.description,
+                      style: AppText.bodySmall.copyWith(
+                        color: AppColors.osGrey600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ],
       ),
       actions: [
-        Semantics(
+        DialogAction(
+          label: 'OK',
           identifier: 'tooltip_ok_button',
-          container: true,
-          button: true,
-          child: TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('OK'),
-          ),
+          onPressed: () => Navigator.pop(context),
         ),
       ],
     );

@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
+const _infoIconSize = 18.0;
+const _infoTapWidth = 32.0;
+
 class SectionCard extends StatelessWidget {
   final String title;
   final VoidCallback? onInfoTap;
@@ -22,55 +25,56 @@ class SectionCard extends StatelessWidget {
       identifier: sectionKey != null ? '${sectionKey}_section' : null,
       container: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
         child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Section header (outside card, ALL CAPS like reference)
-          Padding(
-            padding: EdgeInsets.only(bottom: onInfoTap != null ? 0 : AppSpacing.gap),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title.toUpperCase(),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.osGrey700,
-                      letterSpacing: 0.5,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.gap),
+              child: SizedBox(
+                height: 24,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(title, style: AppText.sectionHeader),
                     ),
-                  ),
-                ),
-                if (onInfoTap != null)
-                  Transform.translate(
-                    offset: const Offset(16, 0),
-                    child: Semantics(
-                      identifier: sectionKey != null
-                          ? '${sectionKey}_info_icon'
-                          : null,
-                      container: true,
-                      child: IconButton(
-                        onPressed: onInfoTap,
-                        icon: Icon(
-                          Icons.info_outline,
-                          size: 18,
-                          color: AppColors.osGrey500,
+                    if (onInfoTap != null)
+                      Transform.translate(
+                        // Aligns the glyph, not the tap area, with the card edge.
+                        offset: const Offset(
+                          (_infoTapWidth - _infoIconSize) / 2,
+                          0,
                         ),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 32,
-                          minHeight: 32,
+                        child: Semantics(
+                          identifier:
+                              sectionKey != null
+                                  ? '${sectionKey}_info_icon'
+                                  : null,
+                          container: true,
+                          button: true,
+                          label: '$title info',
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: onInfoTap,
+                            child: const SizedBox(
+                              width: _infoTapWidth,
+                              height: 24,
+                              child: Icon(
+                                Icons.info_outline,
+                                size: _infoIconSize,
+                                color: AppColors.osGrey600,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-              ],
+                  ],
+                ),
+              ),
             ),
-          ),
-          // Card content
-          child,
-        ],
-      ),
+            child,
+          ],
+        ),
       ),
     );
   }

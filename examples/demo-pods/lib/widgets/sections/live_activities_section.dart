@@ -47,7 +47,6 @@ class _LiveActivitiesSectionState extends State<LiveActivitiesSection> {
       child: Column(
         children: [
           Card(
-            margin: EdgeInsets.zero,
             child: Padding(
               padding: AppSpacing.cardPadding,
               child: Column(
@@ -74,19 +73,19 @@ class _LiveActivitiesSectionState extends State<LiveActivitiesSection> {
           ButtonGrid(
             children: [
               PrimaryButton(
-                label: 'START ACTIVITY',
+                label: 'Start Activity',
                 semanticsLabel: 'start_live_activity_button',
                 onPressed: activityEmpty ? null : () => vm.startLiveActivity(),
               ),
               PrimaryButton(
-                label: 'UPDATE → ${vm.nextStatusLabel}',
+                label: 'Update → ${vm.nextStatusLabel}',
                 semanticsLabel: 'update_live_activity_button',
                 onPressed: activityEmpty || vm.isLaUpdating || !vm.hasApiKey
                     ? null
                     : () => vm.updateLiveActivity(),
               ),
-              DestructiveButton(
-                label: 'END ACTIVITY',
+              SecondaryButton(
+                label: 'End Activity',
                 semanticsLabel: 'end_live_activity_button',
                 onPressed: activityEmpty || !vm.hasApiKey
                     ? null
@@ -119,17 +118,14 @@ class _InputRow extends StatelessWidget {
           width: 80,
           child: Text(
             label,
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.osGrey600,
-            ),
+            style: AppText.bodyMedium.copyWith(color: AppColors.osGrey600),
           ),
         ),
         Expanded(
           child: AppTextField(
             controller: controller,
             textAlign: TextAlign.right,
-            style: const TextStyle(fontSize: 14, color: Color(0xFF212121)),
+            style: AppText.bodyMedium,
             decoration: const InputDecoration(
               border: InputBorder.none,
               enabledBorder: InputBorder.none,

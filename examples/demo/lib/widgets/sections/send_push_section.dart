@@ -25,22 +25,22 @@ class SendPushSection extends StatelessWidget {
           ButtonGrid(
             children: [
               PrimaryButton(
-                label: 'SIMPLE',
+                label: 'Simple',
                 semanticsLabel: 'send_simple_button',
                 onPressed: () => vm.sendNotification(NotificationType.simple),
               ),
               PrimaryButton(
-                label: 'WITH IMAGE',
+                label: 'With Image',
                 semanticsLabel: 'send_image_button',
                 onPressed: () => vm.sendNotification(NotificationType.withImage),
               ),
-              PrimaryButton(
-                label: 'WITH SOUND',
+              SecondaryButton(
+                label: 'With Sound',
                 semanticsLabel: 'send_sound_button',
                 onPressed: () => vm.sendNotification(NotificationType.withSound),
               ),
-              PrimaryButton(
-                label: 'CUSTOM',
+              SecondaryButton(
+                label: 'Custom',
                 semanticsLabel: 'send_custom_button',
                 onPressed: () async {
                   final result = await showDialog<Map<String, String>>(
@@ -52,8 +52,8 @@ class SendPushSection extends StatelessWidget {
                   }
                 },
               ),
-              DestructiveButton(
-                label: 'CLEAR ALL',
+              SecondaryButton(
+                label: 'Clear All',
                 semanticsLabel: 'clear_all_button',
                 onPressed: vm.clearAllNotifications,
               ),

@@ -23,7 +23,6 @@ class LocationSection extends StatelessWidget {
       child: Column(
         children: [
           Card(
-            margin: EdgeInsets.zero,
             child: Padding(
               padding: AppSpacing.cardPadding,
               child: ToggleRow(
@@ -39,12 +38,12 @@ class LocationSection extends StatelessWidget {
           ButtonGrid(
             children: [
               PrimaryButton(
-                label: 'PROMPT LOCATION',
+                label: 'Prompt Location',
                 semanticsLabel: 'prompt_location_button',
                 onPressed: vm.promptLocation,
               ),
-              PrimaryButton(
-                label: 'CHECK LOCATION',
+              SecondaryButton(
+                label: 'Check Location',
                 semanticsLabel: 'check_location_button',
                 onPressed: () async {
                   final shared = await vm.checkLocationShared();

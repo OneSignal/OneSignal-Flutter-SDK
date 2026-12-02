@@ -14,7 +14,6 @@ class SendIamSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.read<AppViewModel>();
-    const types = InAppMessageType.values;
 
     return SectionCard(
       title: 'Send In-App Message',
@@ -22,13 +21,18 @@ class SendIamSection extends StatelessWidget {
       onInfoTap: onInfoTap,
       child: ButtonGrid(
         children: [
-          for (final type in types)
-            PrimaryButton(
-              label: type.label.toUpperCase(),
-              onPressed: () => vm.sendInAppMessage(type),
-              semanticsLabel: 'send_iam_${type.triggerValue}_button',
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-            ),
+          for (final type in InAppMessageType.values)
+            type.isPrimary
+                ? PrimaryButton(
+                  label: type.label,
+                  semanticsLabel: 'send_iam_${type.triggerValue}_button',
+                  onPressed: () => vm.sendInAppMessage(type),
+                )
+                : SecondaryButton(
+                  label: type.label,
+                  semanticsLabel: 'send_iam_${type.triggerValue}_button',
+                  onPressed: () => vm.sendInAppMessage(type),
+                ),
         ],
       ),
     );

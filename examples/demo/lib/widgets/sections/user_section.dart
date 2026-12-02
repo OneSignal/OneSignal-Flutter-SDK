@@ -3,8 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../../theme.dart';
 import '../../viewmodels/app_viewmodel.dart';
-import '../dialogs.dart';
 import '../action_button.dart';
+import '../card_kv_row.dart';
+import '../dialogs.dart';
 import '../section_card.dart';
 
 const _languageOptions = [
@@ -71,81 +72,44 @@ class UserSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Card(
-            margin: EdgeInsets.zero,
             child: Padding(
               padding: AppSpacing.cardPadding,
               child: Column(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Status', style: Theme.of(context).textTheme.bodyMedium),
-                      Semantics(
-                        identifier: 'user_status_value',
-                        container: true,
-                        child: Text(
-                          vm.isLoggedIn ? 'Logged In' : 'Anonymous',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                fontFamily: 'monospace',
-                                color: vm.isLoggedIn
-                                    ? AppColors.osSuccess
-                                    : AppColors.osGrey600,
-                              ),
-                        ),
-                      ),
-                    ],
+                  CardKvRow(
+                    label: 'External ID',
+                    value: vm.isLoggedIn ? vm.externalUserId : null,
+                    valueSemanticsLabel: 'user_external_id_value',
+                    copyable: true,
                   ),
                   const Divider(),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'External ID',
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                      Semantics(
-                        identifier: 'user_external_id_value',
-                        container: true,
-                        child: SelectableText(
-                          vm.isLoggedIn ? (vm.externalUserId ?? '') : '—',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                fontFamily: 'monospace',
-                              ),
+                  CardRow(
+                    label: 'Language',
+                    trailing: Semantics(
+                      identifier: 'user_language_dropdown',
+                      container: true,
+                      child: DropdownButton<String>(
+                        value:
+                            _languageOptions.any((o) => o.$2 == vm.language)
+                                ? vm.language
+                                : '',
+                        isDense: true,
+                        menuMaxHeight: 320,
+                        alignment: AlignmentDirectional.centerEnd,
+                        underline: const SizedBox.shrink(),
+                        iconEnabledColor: AppColors.osGrey600,
+                        style: AppText.bodySmall.copyWith(
+                          color: AppColors.osGrey700,
                         ),
+                        items: [
+                          for (final (name, code) in _languageOptions)
+                            DropdownMenuItem(value: code, child: Text(name)),
+                        ],
+                        onChanged: (code) {
+                          if (code != null) vm.setLanguage(code);
+                        },
                       ),
-                    ],
-                  ),
-                  const Divider(),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Language',
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                      Semantics(
-                        identifier: 'user_language_dropdown',
-                        container: true,
-                        child: DropdownButton<String>(
-                          value:
-                              _languageOptions.any((o) => o.$2 == vm.language)
-                                  ? vm.language
-                                  : '',
-                          isDense: true,
-                          menuMaxHeight: 320,
-                          alignment: AlignmentDirectional.centerEnd,
-                          underline: const SizedBox.shrink(),
-                          style: Theme.of(context).textTheme.bodySmall,
-                          items: [
-                            for (final (name, code) in _languageOptions)
-                              DropdownMenuItem(value: code, child: Text(name)),
-                          ],
-                          onChanged: (code) {
-                            if (code != null) vm.setLanguage(code);
-                          },
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ],
               ),
@@ -155,32 +119,30 @@ class UserSection extends StatelessWidget {
           ButtonGrid(
             children: [
               PrimaryButton(
-                label: vm.isLoggedIn ? 'SWITCH USER' : 'LOGIN USER',
+                label: vm.isLoggedIn ? 'Switch User' : 'Login User',
                 semanticsLabel: 'login_user_button',
                 onPressed: () async {
                   final result = await showDialog<String>(
                     context: context,
-                    builder: (_) => const SingleInputDialog(
-                      title: 'Login User',
-                      fieldLabel: 'External User Id',
-                      confirmLabel: 'Login',
-                      semanticsLabel: 'login_user_id_input',
-                    ),
+                    builder:
+                        (_) => const SingleInputDialog(
+                          title: 'Login User',
+                          fieldLabel: 'External User Id',
+                          confirmLabel: 'Login',
+                          semanticsLabel: 'login_user_id_input',
+                        ),
                   );
                   if (result != null && context.mounted) {
                     await vm.loginUser(result);
                   }
                 },
               ),
-              if (vm.isLoggedIn) ...[
-                DestructiveButton(
-                  label: 'LOGOUT USER',
+              if (vm.isLoggedIn)
+                SecondaryButton(
+                  label: 'Logout User',
                   semanticsLabel: 'logout_user_button',
-                  onPressed: () async {
-                    await vm.logoutUser();
-                  },
+                  onPressed: vm.logoutUser,
                 ),
-              ],
             ],
           ),
         ],

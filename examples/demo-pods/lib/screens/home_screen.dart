@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../theme.dart';
 import '../services/tooltip_helper.dart';
 import '../viewmodels/app_viewmodel.dart';
+import '../widgets/action_button.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/log_view.dart';
 import '../widgets/sections/aliases_section.dart';
@@ -56,7 +57,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        centerTitle: true,
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -71,9 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(width: 8),
             Text(
               'Flutter',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: Colors.white),
+              style: AppText.bodyLarge.copyWith(color: Colors.white),
             ),
           ],
         ),
@@ -85,7 +83,10 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Semantics(
               identifier: 'main_scroll_view',
               child: ListView(
-                padding: const EdgeInsets.only(bottom: 24),
+                padding: EdgeInsets.only(
+                  top: 16,
+                  bottom: 16 + MediaQuery.paddingOf(context).bottom,
+                ),
                 children: [
                   const AppSection(),
                   const UserSection(),
@@ -135,10 +136,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       onInfoTap:
                           () => _showTooltipDialog(context, 'liveActivities'),
                     ),
-                  const SizedBox(height: 8),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: ElevatedButton(
+                    child: SecondaryButton(
+                      label: 'Next Screen',
+                      semanticsLabel: 'next_screen_button',
                       onPressed: () {
                         Navigator.push(
                           context,
@@ -147,14 +149,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         );
                       },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.osPrimary,
-                        foregroundColor: Colors.white,
-                      ),
-                      child: const Text('NEXT SCREEN'),
                     ),
                   ),
-                  const SizedBox(height: 16),
                 ],
               ),
             ),
