@@ -64,8 +64,11 @@ class CardKvRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final current = value;
     final isSet = current != null && current.isNotEmpty;
-    Widget text = _ShrinkToFitText(
+    Widget text = Text(
       isSet ? current : '—',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.end,
       style: AppText.bodySmall.copyWith(
         color: isSet ? AppColors.osGrey700 : AppColors.osGrey500,
       ),
@@ -78,70 +81,58 @@ class CardKvRow extends StatelessWidget {
       );
     }
 
+    final valueRow = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: text),
+        if (copyable && isSet) ...[
+          const SizedBox(width: _copyGap),
+          const Icon(
+            Icons.content_copy_outlined,
+            size: _copyIconSize,
+            color: AppColors.osGrey600,
+          ),
+        ],
+      ],
+    );
+
     return CardRow(
       label: label,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(child: text),
-          if (copyable && isSet) _CopyButton(label: label, value: current),
-        ],
-      ),
+      trailing:
+          copyable && isSet
+              ? SizedBox(
+                height: _copyTargetHeight,
+                child: Stack(
+                  alignment: Alignment.centerRight,
+                  children: [
+                    valueRow,
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      bottom: 0,
+                      width: _copyTargetWidth,
+                      child: _CopyTarget(label: label, value: current),
+                    ),
+                  ],
+                ),
+              )
+              : valueRow,
     );
   }
 }
 
-/// Shrinks down to [_minScale] so a full ID fits on one line, then ellipsizes.
-class _ShrinkToFitText extends StatelessWidget {
-  static const _minScale = 0.75;
+const _copyIconSize = 14.0;
+const _copyGap = 8.0;
+const _copyTargetHeight = 24.0;
+// Overlaps the end of the value, like a platform-extended touch target, so the
+// gap stays tight without shrinking the target to the 14 glyph.
+const _copyTargetWidth = 40.0;
 
-  final String text;
-  final TextStyle style;
-
-  const _ShrinkToFitText(this.text, {required this.style});
-
-  @override
-  Widget build(BuildContext context) {
-    final measureStyle = DefaultTextStyle.of(context).style.merge(style);
-    final textScaler = MediaQuery.textScalerOf(context);
-    final textDirection = Directionality.of(context);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final painter = TextPainter(
-          text: TextSpan(text: text, style: measureStyle),
-          textDirection: textDirection,
-          textScaler: textScaler,
-          maxLines: 1,
-        )..layout();
-        final fullWidth = painter.width;
-        painter.dispose();
-
-        var fontSize = measureStyle.fontSize!;
-        if (fullWidth > constraints.maxWidth) {
-          final scale = (constraints.maxWidth / fullWidth).clamp(
-            _minScale,
-            1.0,
-          );
-          // Floored so glyph rounding can't push it back over the edge.
-          fontSize = (fontSize * scale * 10).floorToDouble() / 10;
-        }
-        return Text(
-          text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.end,
-          style: style.copyWith(fontSize: fontSize),
-        );
-      },
-    );
-  }
-}
-
-class _CopyButton extends StatelessWidget {
+class _CopyTarget extends StatelessWidget {
   final String label;
   final String value;
 
-  const _CopyButton({required this.label, required this.value});
+  const _CopyTarget({required this.label, required this.value});
 
   Future<void> _copy(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: value));
@@ -159,19 +150,6 @@ class _CopyButton extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => _copy(context),
-        // Widens the tap target sideways so the row stays 24 tall.
-        child: const SizedBox(
-          width: 36,
-          height: 24,
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: Icon(
-              Icons.content_copy_outlined,
-              size: 14,
-              color: AppColors.osGrey600,
-            ),
-          ),
-        ),
       ),
     );
   }
