@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5E1C0A002F80A00000000005 /* OneSignalExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 5E1C0A002F80A00000000003 /* OneSignalExtension */; };
+		5E1C0A002F80A00000000004 /* OneSignalFramework in Frameworks */ = {isa = PBXBuildFile; productRef = 5E1C0A002F80A00000000002 /* OneSignalFramework */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		20CE5C183D694EBEEDD442B8 /* template-share-icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 34C13E89A3F982FBA62470E9 /* template-share-icon.png */; };
 		2853B38FBE7C91C90BF57E64 /* template-share-icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 34C13E89A3F982FBA62470E9 /* template-share-icon.png */; };
@@ -147,6 +149,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5E1C0A002F80A00000000005 /* OneSignalExtension in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -154,6 +157,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5E1C0A002F80A00000000004 /* OneSignalFramework in Frameworks */,
 				E8C8D1B52F7D9550006581CB /* SwiftUI.framework in Frameworks */,
 				E8C8D1B32F7D9550006581CB /* WidgetKit.framework in Frameworks */,
 			);
@@ -268,6 +272,9 @@
 				E8C8D18A2F7B0DB7006581CB /* OneSignalNotificationServiceExtension */,
 			);
 			name = OneSignalNotificationServiceExtension;
+			packageProductDependencies = (
+				5E1C0A002F80A00000000003 /* OneSignalExtension */,
+			);
 			productName = OneSignalNotificationServiceExtension;
 			productReference = E8C8D1892F7B0DB7006581CB /* OneSignalNotificationServiceExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
@@ -288,6 +295,9 @@
 				E8C8D1B62F7D9550006581CB /* OneSignalWidget */,
 			);
 			name = OneSignalWidgetExtensionExtension;
+			packageProductDependencies = (
+				5E1C0A002F80A00000000002 /* OneSignalFramework */,
+			);
 			productName = OneSignalWidgetExtensionExtension;
 			productReference = E8C8D1B02F7D9550006581CB /* OneSignalWidgetExtensionExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
@@ -330,6 +340,7 @@
 			mainGroup = 97C146E51CF9000F007C117D;
 			packageReferences = (
 				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "FlutterGeneratedPluginSwiftPackage" */,
+				5E1C0A002F80A00000000001 /* XCRemoteSwiftPackageReference "OneSignal-XCFramework" */,
 			);
 			productRefGroup = 97C146EF1CF9000F007C117D /* Products */;
 			projectDirPath = "";
@@ -1021,10 +1032,31 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		5E1C0A002F80A00000000001 /* XCRemoteSwiftPackageReference "OneSignal-XCFramework" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/OneSignal/OneSignal-XCFramework";
+			requirement = {
+				kind = exactVersion;
+				version = 5.8.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = FlutterGeneratedPluginSwiftPackage;
+		};
+		5E1C0A002F80A00000000003 /* OneSignalExtension */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5E1C0A002F80A00000000001 /* XCRemoteSwiftPackageReference "OneSignal-XCFramework" */;
+			productName = OneSignalExtension;
+		};
+		5E1C0A002F80A00000000002 /* OneSignalFramework */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5E1C0A002F80A00000000001 /* XCRemoteSwiftPackageReference "OneSignal-XCFramework" */;
+			productName = OneSignalFramework;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
