@@ -1,3 +1,14 @@
+# Flutter Swift Package Manager Migration Guide
+
+This release removes CocoaPods support on iOS. The plugin is now distributed only through Swift Package Manager and requires Flutter 3.44 or newer. There are no Dart API changes.
+
+- Upgrade to Flutter 3.44 or newer, where Swift Package Manager is on by default. If you turned it off, run `flutter config --enable-swift-package-manager` and remove any `enable-swift-package-manager: false` setting from your `pubspec.yaml`.
+- Remove every `OneSignalXCFramework` pod from your `Podfile`. If other plugins still need CocoaPods, run `pod install`. Otherwise run `pod deintegrate` in `ios/` and delete the `Podfile` and `Podfile.lock`.
+- Move any Notification Service Extension or Live Activity widget to the `https://github.com/OneSignal/OneSignal-XCFramework` Swift package with the rule **Up to Next Major Version** from `5.8.1`: link `OneSignalExtension` to the extension and `OneSignalFramework` to the widget.
+- Then run `flutter build ios`.
+
+See the README's "iOS: Swift Package Manager only" section for the full steps.
+
 # Flutter v5.0.0 Migration Guide
 
 #### ⚠️ Migration Advisory for current OneSignal customers
@@ -62,7 +73,7 @@ The Flutter SDK accesses the OneSignal native iOS and Android SDKs. For this upd
 ```
 
 ### CocoaPods
-Update your podfile to use 5.0.0+ of the OneSignalXCFramework pod
+Update your podfile to use 5.0.0+ of the OneSignalXCFramework pod. This applies to 5.x only; later releases drop CocoaPods (see the Swift Package Manager guide above).
 ```
 target 'OneSignalNotificationServiceExtension' do
   use_frameworks!
