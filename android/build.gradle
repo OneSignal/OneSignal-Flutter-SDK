@@ -1,5 +1,5 @@
 group 'com.onesignal.flutter'
-version '5.8.1'
+version '6.0.0'
 
 def safeEnvFlagGet(prop) {
     def value = System.getenv(prop)
