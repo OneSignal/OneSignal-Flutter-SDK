@@ -352,20 +352,24 @@ struct OneSignalWidgetBundle: WidgetBundle {
 
 The `project.pbxproj` needs native target entries for both extensions. These are complex (UUIDs, build phases, configuration lists) and are best done by opening the `.xcodeproj` in Xcode. The key requirements:
 
+**Project package dependency:**
+- Add the `https://github.com/OneSignal/OneSignal-XCFramework` package with the rule **Up to Next Major Version** from `5.8.1`. Don't use an exact pin: the plugin pins an exact version in its `Package.swift`, and the range lets Xcode resolve to that pin when it changes.
+- Don't add its products to the Runner target; Runner already gets OneSignal through the plugin.
+
 **Runner target changes:**
 - Add `CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements` to all Runner build configurations (Debug/Release/Profile)
 - Add an `Embed Foundation Extensions` copy-files phase (`dstSubfolderSpec = 13`) embedding both `.appex` products. This phase must appear **before** the `Thin Binary` script phase to avoid a build cycle.
 - Add target dependencies from Runner to both extension targets
 
 **OneSignalNotificationServiceExtension target** (`com.apple.product-type.app-extension`):
-- Sources, Frameworks, Resources build phases
+- Sources, Frameworks (linking the `OneSignalExtension` package product), Resources build phases
 - `PRODUCT_BUNDLE_IDENTIFIER = $(DEMO_BUNDLE_ID).NSE` (must be prefixed with parent app's bundle ID)
 - `CODE_SIGN_ENTITLEMENTS = OneSignalNotificationServiceExtension/OneSignalNotificationServiceExtension.entitlements`
 - `INFOPLIST_FILE = OneSignalNotificationServiceExtension/Info.plist`
 - `SKIP_INSTALL = YES`, `SWIFT_VERSION = 5.0`, `IPHONEOS_DEPLOYMENT_TARGET = 15.0`
 
 **OneSignalWidgetExtension target** (`com.apple.product-type.app-extension`):
-- Sources, Frameworks (linking WidgetKit.framework and SwiftUI.framework), Resources build phases
+- Sources, Frameworks (linking the `OneSignalFramework` package product, which provides `OneSignalLiveActivities`, plus WidgetKit.framework and SwiftUI.framework), Resources build phases
 - `PRODUCT_BUNDLE_IDENTIFIER = $(DEMO_BUNDLE_ID).LA`
 - `INFOPLIST_FILE = OneSignalWidget/Info.plist` (note: folder is `OneSignalWidget`, not `OneSignalWidgetExtension`)
 - `SKIP_INSTALL = YES`, `SWIFT_VERSION = 5.0`, `IPHONEOS_DEPLOYMENT_TARGET = 16.2` (Live Activities require iOS 16.2+)
