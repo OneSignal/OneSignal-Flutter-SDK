@@ -28,14 +28,16 @@ See the [Setup Guide](https://documentation.onesignal.com/docs/flutter-sdk-setup
 
 #### iOS: Swift Package Manager only
 
-Starting with 6.0.0, the plugin supports iOS only through Swift Package Manager and requires Flutter 3.44 or newer, where Swift Package Manager is on by default. CocoaPods is no longer supported, because CocoaPods trunk became read-only on December 2, 2026 and new OneSignal iOS SDK versions are no longer published there.
+The plugin supports iOS only through Swift Package Manager and requires Flutter 3.44 or newer, where Swift Package Manager is on by default. CocoaPods is no longer supported, because CocoaPods trunk became read-only on December 2, 2026 and new OneSignal iOS SDK versions are no longer published there.
 
 To migrate an existing app:
 
 1. Upgrade to Flutter 3.44 or newer. If you turned Swift Package Manager off, turn it back on with `flutter config --enable-swift-package-manager` and remove any `enable-swift-package-manager: false` setting from your `pubspec.yaml`.
-2. Run `flutter build ios` (or `flutter run`). Flutter adds the plugin's Swift package to your Xcode project.
-3. If you added a Notification Service Extension or Live Activity widget, remove its `OneSignalXCFramework` pod from your `Podfile`. In Xcode, add the `https://github.com/OneSignal/OneSignal-XCFramework` package to that target instead: `OneSignalExtension` for the extension and `OneSignalFramework` for the widget. Use a version rule that includes the version the plugin pins, such as "Up to Next Major Version" from it.
-4. If no other plugin needs CocoaPods, run `pod deintegrate` in `ios/` and delete the `Podfile` and `Podfile.lock`.
+2. Remove every `OneSignalXCFramework` pod from your `Podfile`, including any in a Notification Service Extension or Live Activity widget target.
+   - If other plugins still need CocoaPods, run `pod install` in `ios/`.
+   - If nothing else needs CocoaPods, run `pod deintegrate` in `ios/` and delete the `Podfile` and `Podfile.lock`.
+3. If you have a Notification Service Extension or Live Activity widget, add the `https://github.com/OneSignal/OneSignal-XCFramework` package in Xcode with the rule **Exact Version** `5.8.1`, the version pinned in the plugin's `ios/onesignal_flutter/Package.swift`. Link `OneSignalExtension` to the extension target and `OneSignalFramework` to the widget target.
+4. Run `flutter build ios` (or `flutter run`). Flutter adds the plugin's Swift package to your Xcode project.
 
 #### Disabling OneSignal Location
 

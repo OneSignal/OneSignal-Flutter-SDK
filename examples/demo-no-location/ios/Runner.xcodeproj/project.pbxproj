@@ -943,7 +943,7 @@
 			repositoryURL = "https://github.com/OneSignal/OneSignal-XCFramework";
 			requirement = {
 				kind = exactVersion;
-				version = 5.5.5;
+				version = 5.8.1;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
