@@ -36,7 +36,7 @@ To migrate an existing app:
 2. Remove every `OneSignalXCFramework` pod from your `Podfile`, including any in a Notification Service Extension or Live Activity widget target.
    - If other plugins still need CocoaPods, run `pod install` in `ios/`.
    - If nothing else needs CocoaPods, run `pod deintegrate` in `ios/` and delete the `Podfile` and `Podfile.lock`.
-3. If you have a Notification Service Extension or Live Activity widget, add the `https://github.com/OneSignal/OneSignal-XCFramework` package in Xcode with the rule **Exact Version** `5.8.1`, the version pinned in the plugin's `ios/onesignal_flutter/Package.swift`. Link `OneSignalExtension` to the extension target and `OneSignalFramework` to the widget target.
+3. If you have a Notification Service Extension or Live Activity widget, add the `https://github.com/OneSignal/OneSignal-XCFramework` package in Xcode with the rule **Up to Next Major Version** from `5.8.1`. The plugin pins an exact version in its `Package.swift`, and this range lets Xcode resolve to that pin, so plugin updates don't require changing it. Link `OneSignalExtension` to the extension target and `OneSignalFramework` to the widget target.
 4. Run `flutter build ios` (or `flutter run`). Flutter adds the plugin's Swift package to your Xcode project.
 
 #### Disabling OneSignal Location
