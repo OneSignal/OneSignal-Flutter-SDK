@@ -29,6 +29,12 @@
 #import "./include/onesignal_flutter/OSFlutterCategories.h"
 #import <OneSignalFramework/OneSignalFramework.h>
 
+// OneSignalFramework looks up this class name to find the module. Without it,
+// every OneSignal.InAppMessages access logs a "not found" warning.
+static BOOL inAppMessagesAvailable(void) {
+  return NSClassFromString(@"OneSignalInAppMessages") != nil;
+}
+
 // Plain functions instead of categories: a category on an in-app message class
 // links that class, which breaks builds that exclude OneSignalInAppMessages.
 static NSDictionary *messageJson(OSInAppMessage *message) {
@@ -127,6 +133,10 @@ static NSDictionary *clickEventJson(OSInAppMessageClickEvent *event) {
 
 - (void)lifecycleInit:(FlutterMethodCall *)call
            withResult:(FlutterResult)result {
+  if (!inAppMessagesAvailable()) {
+    result(nil);
+    return;
+  }
   [OneSignal.InAppMessages
       removeClickListener:OSFlutterInAppMessages.sharedInstance];
   [OneSignal.InAppMessages
