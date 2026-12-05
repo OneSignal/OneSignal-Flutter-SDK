@@ -9,6 +9,7 @@ def safeEnvFlagGet(prop) {
 
 def oneSignalVersion = '5.11.0'
 def oneSignalDisableLocation = safeEnvFlagGet('ONESIGNAL_DISABLE_LOCATION')
+def oneSignalDisableInAppMessages = safeEnvFlagGet('ONESIGNAL_DISABLE_IN_APP_MESSAGES')
 
 buildscript {
     repositories {
@@ -47,10 +48,15 @@ android {
 }
 
 dependencies {
-    if (oneSignalDisableLocation) {
+    if (oneSignalDisableLocation || oneSignalDisableInAppMessages) {
         implementation "com.onesignal:core:${oneSignalVersion}"
         implementation "com.onesignal:notifications:${oneSignalVersion}"
-        implementation "com.onesignal:in-app-messages:${oneSignalVersion}"
+        if (!oneSignalDisableInAppMessages) {
+            implementation "com.onesignal:in-app-messages:${oneSignalVersion}"
+        }
+        if (!oneSignalDisableLocation) {
+            implementation "com.onesignal:location:${oneSignalVersion}"
+        }
     } else {
         implementation "com.onesignal:OneSignal:${oneSignalVersion}"
     }

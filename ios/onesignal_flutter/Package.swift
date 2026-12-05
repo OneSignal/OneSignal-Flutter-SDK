@@ -10,13 +10,17 @@ func oneSignalEnvFlag(_ name: String) -> Bool {
 }
 
 let oneSignalDisableLocation = oneSignalEnvFlag("ONESIGNAL_DISABLE_LOCATION")
+let oneSignalDisableInAppMessages = oneSignalEnvFlag("ONESIGNAL_DISABLE_IN_APP_MESSAGES")
 
 var oneSignalDependencies: [Target.Dependency] = [
     .product(name: "FlutterFramework", package: "FlutterFramework"),
     .product(name: "OneSignalFramework", package: "OneSignal-XCFramework"),
-    .product(name: "OneSignalInAppMessages", package: "OneSignal-XCFramework"),
     .product(name: "OneSignalExtension", package: "OneSignal-XCFramework"),
 ]
+
+if !oneSignalDisableInAppMessages {
+    oneSignalDependencies.append(.product(name: "OneSignalInAppMessages", package: "OneSignal-XCFramework"))
+}
 
 if !oneSignalDisableLocation {
     oneSignalDependencies.append(.product(name: "OneSignalLocation", package: "OneSignal-XCFramework"))

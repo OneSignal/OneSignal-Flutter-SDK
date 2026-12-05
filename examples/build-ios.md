@@ -8,7 +8,7 @@ Configure the demo Flutter iOS project (`$(DEMO_BUNDLE_ID)`, `com.onesignal.exam
 
 The demo builds with Swift Package Manager, which is on by default in Flutter 3.44 and newer. There is no `Podfile`. Running `flutter build ios` or `flutter run` generates `Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage` and links it to the Runner target, which pulls in the plugin's `OneSignal-XCFramework` dependency.
 
-To build without the location module, set `ONESIGNAL_DISABLE_LOCATION=true` before resolving packages.
+To build without the location or in-app messages module, set `ONESIGNAL_DISABLE_LOCATION=true` or `ONESIGNAL_DISABLE_IN_APP_MESSAGES=true` before resolving packages.
 
 ---
 
