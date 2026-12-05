@@ -29,6 +29,26 @@
 #import "./include/onesignal_flutter/OSFlutterCategories.h"
 #import <OneSignalFramework/OneSignalFramework.h>
 
+// Plain functions instead of categories: a category on an in-app message class
+// links that class, which breaks builds that exclude OneSignalInAppMessages.
+static NSDictionary *messageJson(OSInAppMessage *message) {
+  NSMutableDictionary *json = [NSMutableDictionary new];
+  json[@"message_id"] = message.messageId;
+  return json;
+}
+
+static NSDictionary *messageEventJson(OSInAppMessage *message) {
+  return @{@"message" : messageJson(message)};
+}
+
+static NSDictionary *clickEventJson(OSInAppMessageClickEvent *event) {
+  NSMutableDictionary *result = [NSMutableDictionary new];
+  result[@"action_id"] = event.result.actionId;
+  result[@"url"] = event.result.url;
+  result[@"closing_message"] = @(event.result.closingMessage);
+  return @{@"message" : messageJson(event.message), @"result" : result};
+}
+
 @implementation OSFlutterInAppMessages
 
 + (instancetype)sharedInstance {
@@ -122,28 +142,28 @@
 
 - (void)onClickInAppMessage:(OSInAppMessageClickEvent *_Nonnull)event {
   [self.channel invokeMethod:@"OneSignal#onClickInAppMessage"
-                   arguments:event.toJson];
+                   arguments:clickEventJson(event)];
 }
 
 #pragma mark OSInAppMessageLifecycleListener
 - (void)onWillDisplayInAppMessage:(OSInAppMessageWillDisplayEvent *)event {
   [self.channel invokeMethod:@"OneSignal#onWillDisplayInAppMessage"
-                   arguments:event.toJson];
+                   arguments:messageEventJson(event.message)];
 }
 
 - (void)onDidDisplayInAppMessage:(OSInAppMessageDidDisplayEvent *)event {
   [self.channel invokeMethod:@"OneSignal#onDidDisplayInAppMessage"
-                   arguments:event.toJson];
+                   arguments:messageEventJson(event.message)];
 }
 
 - (void)onWillDismissInAppMessage:(OSInAppMessageWillDismissEvent *)event {
   [self.channel invokeMethod:@"OneSignal#onWillDismissInAppMessage"
-                   arguments:event.toJson];
+                   arguments:messageEventJson(event.message)];
 }
 
 - (void)onDidDismissInAppMessage:(OSInAppMessageDidDismissEvent *)event {
   [self.channel invokeMethod:@"OneSignal#onDidDismissInAppMessage"
-                   arguments:event.toJson];
+                   arguments:messageEventJson(event.message)];
 }
 
 @end
