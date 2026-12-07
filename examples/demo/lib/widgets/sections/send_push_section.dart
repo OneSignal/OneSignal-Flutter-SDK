@@ -32,12 +32,14 @@ class SendPushSection extends StatelessWidget {
               PrimaryButton(
                 label: 'With Image',
                 semanticsLabel: 'send_image_button',
-                onPressed: () => vm.sendNotification(NotificationType.withImage),
+                onPressed: () =>
+                    vm.sendNotification(NotificationType.withImage),
               ),
               SecondaryButton(
                 label: 'With Sound',
                 semanticsLabel: 'send_sound_button',
-                onPressed: () => vm.sendNotification(NotificationType.withSound),
+                onPressed: () =>
+                    vm.sendNotification(NotificationType.withSound),
               ),
               SecondaryButton(
                 label: 'Custom',
@@ -48,7 +50,10 @@ class SendPushSection extends StatelessWidget {
                     builder: (_) => const CustomNotificationDialog(),
                   );
                   if (result != null) {
-                    vm.sendCustomNotification(result['title']!, result['body']!);
+                    vm.sendCustomNotification(
+                      result['title']!,
+                      result['body']!,
+                    );
                   }
                 },
               ),

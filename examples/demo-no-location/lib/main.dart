@@ -22,10 +22,9 @@ Future<void> main() async {
   }
 
   final envAppId = dotenv.env['ONESIGNAL_APP_ID']?.trim();
-  _oneSignalAppId =
-      envAppId != null && envAppId.isNotEmpty
-          ? envAppId
-          : _defaultOneSignalAppId;
+  _oneSignalAppId = envAppId != null && envAppId.isNotEmpty
+      ? envAppId
+      : _defaultOneSignalAppId;
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -454,16 +453,15 @@ class _PrimaryButton extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
       onPressed: isLoading ? null : onPressed,
-      child:
-          isLoading
-              ? const SizedBox.square(
-                dimension: 20,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2,
-                ),
-              )
-              : Text(label),
+      child: isLoading
+          ? const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(
+                color: Colors.white,
+                strokeWidth: 2,
+              ),
+            )
+          : Text(label),
     );
   }
 }

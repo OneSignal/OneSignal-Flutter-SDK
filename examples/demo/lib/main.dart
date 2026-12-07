@@ -117,10 +117,9 @@ Future<void> main() async {
   } catch (_) {
     debugPrint('[OneSignal] API key not found, continuing without it');
   }
-  final apiService =
-      OneSignalApiService()
-        ..setAppId(appId)
-        ..setApiKey(apiKey);
+  final apiService = OneSignalApiService()
+    ..setAppId(appId)
+    ..setApiKey(apiKey);
 
   // Fetch tooltips in background
   TooltipHelper().init();

@@ -35,9 +35,7 @@ class SectionCard extends StatelessWidget {
                 height: 24,
                 child: Row(
                   children: [
-                    Expanded(
-                      child: Text(title, style: AppText.sectionHeader),
-                    ),
+                    Expanded(child: Text(title, style: AppText.sectionHeader)),
                     if (onInfoTap != null)
                       Transform.translate(
                         // Aligns the glyph, not the tap area, with the card edge.
@@ -46,10 +44,9 @@ class SectionCard extends StatelessWidget {
                           0,
                         ),
                         child: Semantics(
-                          identifier:
-                              sectionKey != null
-                                  ? '${sectionKey}_info_icon'
-                                  : null,
+                          identifier: sectionKey != null
+                              ? '${sectionKey}_info_icon'
+                              : null,
                           container: true,
                           button: true,
                           label: '$title info',

@@ -10,7 +10,7 @@ enum NotificationType {
         'https://media.onesignal.com/automated_push_templates/ratings_template.png',
     iosAttachments: {
       'image':
-          'https://media.onesignal.com/automated_push_templates/ratings_template.png'
+          'https://media.onesignal.com/automated_push_templates/ratings_template.png',
     },
   ),
   withSound(
