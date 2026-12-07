@@ -43,6 +43,8 @@ rebuild with only the in-app messages flag set, so location stays included:
 
 ```sh
 # iOS
+flutter clean
+rm -rf ios/.build
 rm -rf ~/Library/Caches/org.swift.swiftpm ~/Library/Developer/Xcode/DerivedData/*
 ONESIGNAL_DISABLE_IN_APP_MESSAGES=true flutter build ios
 
