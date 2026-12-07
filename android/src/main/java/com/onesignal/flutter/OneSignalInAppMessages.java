@@ -21,6 +21,18 @@ public class OneSignalInAppMessages extends FlutterMessengerResponder
         implements MethodCallHandler, IInAppMessageClickListener, IInAppMessageLifecycleListener {
     private static OneSignalInAppMessages sharedInstance;
 
+    // The SDK loads its modules by this class name, so it is stable and kept by R8.
+    private static final boolean AVAILABLE = classExists("com.onesignal.inAppMessages.InAppMessagesModule");
+
+    private static boolean classExists(String name) {
+        try {
+            Class.forName(name);
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
+    }
+
     public static OneSignalInAppMessages getSharedInstance() {
         if (sharedInstance == null) {
             sharedInstance = new OneSignalInAppMessages();
@@ -50,6 +62,10 @@ public class OneSignalInAppMessages extends FlutterMessengerResponder
     }
 
     private void handleMethodCall(MethodCall call, Result result) {
+        if (!AVAILABLE) {
+            handleMethodCallWithoutModule(call, result);
+            return;
+        }
         if (call.method.contentEquals("OneSignal#addTrigger")) this.addTriggers(call, result);
         else if (call.method.contentEquals("OneSignal#addTriggers")) this.addTriggers(call, result);
         else if (call.method.contentEquals("OneSignal#removeTrigger")) this.removeTrigger(call, result);
@@ -60,6 +76,20 @@ public class OneSignalInAppMessages extends FlutterMessengerResponder
         else if (call.method.contentEquals("OneSignal#paused")) this.paused(call, result);
         else if (call.method.contentEquals("OneSignal#lifecycleInit")) this.lifecycleInit(result);
         else replyNotImplemented(result);
+    }
+
+    private void handleMethodCallWithoutModule(MethodCall call, Result result) {
+        // lifecycleInit runs on every initialize, so it must not warn.
+        if (call.method.contentEquals("OneSignal#lifecycleInit")) {
+            replySuccess(result, null);
+            return;
+        }
+        Logging.warn(
+                "OneSignal.InAppMessages call ignored: the in-app-messages module is excluded "
+                        + "(ONESIGNAL_DISABLE_IN_APP_MESSAGES).",
+                null);
+        // No in-app messages can show without the module, matching the iOS SDK stub.
+        replySuccess(result, call.method.contentEquals("OneSignal#arePaused") ? true : null);
     }
 
     @SuppressWarnings("unchecked")
