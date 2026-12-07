@@ -49,9 +49,9 @@ static NSDictionary *messageEventJson(OSInAppMessage *message) {
 
 static NSDictionary *clickEventJson(OSInAppMessageClickEvent *event) {
   NSMutableDictionary *result = [NSMutableDictionary new];
-  result[@"action_id"] = event.result.actionId;
+  result[@"actionId"] = event.result.actionId;
   result[@"url"] = event.result.url;
-  result[@"closing_message"] = @(event.result.closingMessage);
+  result[@"closingMessage"] = @(event.result.closingMessage);
   return @{@"message" : messageJson(event.message), @"result" : result};
 }
 

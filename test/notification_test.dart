@@ -60,7 +60,7 @@ const androidOnlyJson = {
 };
 
 const clickResultJson = {
-  'action_id': 'action-123',
+  'actionId': 'action-123',
   'url': 'https://example.com/action',
 };
 
@@ -282,7 +282,7 @@ void main() {
       final jsonRep = result.jsonRepresentation();
 
       expect(jsonRep, isA<String>());
-      expect(jsonRep, contains('action_id'));
+      expect(jsonRep, contains('actionId'));
       expect(jsonRep, contains('url'));
     });
   });

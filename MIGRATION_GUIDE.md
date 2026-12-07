@@ -28,6 +28,17 @@ final url = event.notification.launchURL;
 final buttons = event.notification.actionButtons;
 ```
 
+## Click result JSON keys
+
+The output of `jsonRepresentation()` and `mapRepresentation()` on `OSNotificationClickResult` and `OSInAppMessageClickResult` now uses camelCase keys, matching the native SDKs and other wrappers. The Dart property names are unchanged.
+
+| Before            | After            |
+| ----------------- | ---------------- |
+| `action_id`       | `actionId`       |
+| `closing_message` | `closingMessage` |
+
+Update any code that parses these JSON strings or maps by key.
+
 # Flutter v5.0.0 Migration Guide
 
 #### ⚠️ Migration Advisory for current OneSignal customers

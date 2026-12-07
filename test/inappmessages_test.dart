@@ -7,9 +7,9 @@ import 'mock_channel.dart';
 const validMessageJson = {'message_id': 'test-message-id-123'};
 
 const validClickResultJson = {
-  'action_id': 'action-123',
+  'actionId': 'action-123',
   'url': 'https://example.com',
-  'closing_message': true,
+  'closingMessage': true,
 };
 
 const triggerName = 'purchase_made';

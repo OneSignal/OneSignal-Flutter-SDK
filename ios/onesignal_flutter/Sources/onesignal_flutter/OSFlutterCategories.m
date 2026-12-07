@@ -106,7 +106,7 @@
 - (NSDictionary *)toJson {
   NSMutableDictionary *json = [NSMutableDictionary new];
 
-  json[@"action_id"] = self.actionId;
+  json[@"actionId"] = self.actionId;
   json[@"url"] = self.url;
 
   return json;

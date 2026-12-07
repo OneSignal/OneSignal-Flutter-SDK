@@ -93,7 +93,7 @@ class OneSignalSerializer {
             throws JSONException {
         HashMap<String, Object> hash = new HashMap<>();
 
-        hash.put("action_id", result.getActionId());
+        hash.put("actionId", result.getActionId());
         hash.put("url", result.getUrl());
 
         return hash;
@@ -123,9 +123,9 @@ class OneSignalSerializer {
             throws JSONException {
         HashMap<String, Object> hash = new HashMap<>();
 
-        hash.put("action_id", result.getActionId());
+        hash.put("actionId", result.getActionId());
         hash.put("url", result.getUrl());
-        hash.put("closing_message", result.getClosingMessage());
+        hash.put("closingMessage", result.getClosingMessage());
 
         return hash;
     }

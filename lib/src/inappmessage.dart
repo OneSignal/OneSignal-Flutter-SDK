@@ -37,15 +37,15 @@ class OSInAppMessageClickResult extends JSONStringRepresentable {
   bool closingMessage = false;
 
   OSInAppMessageClickResult(Map<String, dynamic> json) {
-    this.actionId = json["action_id"];
+    this.actionId = json["actionId"];
     this.url = json["url"];
-    this.closingMessage = json["closing_message"] as bool;
+    this.closingMessage = json["closingMessage"] as bool;
   }
 
   Map<String, dynamic> mapRepresentation() => {
-    'action_id': this.actionId,
+    'actionId': this.actionId,
     'url': this.url,
-    'closing_message': this.closingMessage,
+    'closingMessage': this.closingMessage,
   };
 
   String jsonRepresentation() => convertToJsonString(mapRepresentation());

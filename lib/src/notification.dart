@@ -333,12 +333,12 @@ class OSNotificationClickResult extends JSONStringRepresentable {
 
   //constructor
   OSNotificationClickResult(Map<String, dynamic> json) {
-    this.actionId = json['action_id'];
+    this.actionId = json['actionId'];
     this.url = json['url'];
   }
 
   Map<String, dynamic> mapRepresentation() => {
-    'action_id': this.actionId,
+    'actionId': this.actionId,
     'url': this.url,
   };
 
