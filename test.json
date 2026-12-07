@@ -32,7 +32,7 @@
          "additional" : "data"
       },
       "notificationId" : "8e0eeec2-aa42-4ff7-a74b-bce9ca9e588b",
-      "buttons" : [
+      "actionButtons" : [
          {
          "id" : "test1",
          "text" : "BTN1"

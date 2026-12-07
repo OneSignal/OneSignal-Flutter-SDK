@@ -29,18 +29,18 @@ class OSNotification extends JSONStringRepresentable {
   /// The body (should contain most of the text)
   String? body;
 
-  /// If set, he launch URL will be opened when the user
+  /// If set, the launch URL will be opened when the user
   /// taps on your push notification. You can control
   /// whether or not it opens in an in-app webview or
   /// in Safari (with iOS).
-  String? launchUrl;
+  String? launchURL;
 
   /// Any additional custom data you want to send along
   /// with this notification.
   Map<String, dynamic>? additionalData;
 
   /// Any buttons you want to add to the notification.
-  List<OSActionButton>? buttons;
+  List<OSActionButton>? actionButtons;
 
   /// A hashmap object representing the raw key/value
   /// properties of the push notification
@@ -247,8 +247,8 @@ class OSNotification extends JSONStringRepresentable {
     if (json.containsKey('sound')) this.sound = json['sound'] as String?;
     if (json.containsKey('title')) this.title = json['title'] as String?;
     if (json.containsKey('body')) this.body = json['body'] as String?;
-    if (json.containsKey('launchUrl'))
-      this.launchUrl = json['launchUrl'] as String?;
+    if (json.containsKey('launchURL'))
+      this.launchURL = json['launchURL'] as String?;
     if (json.containsKey('additionalData'))
       this.additionalData = json['additionalData'].cast<String, dynamic>();
 
@@ -259,12 +259,12 @@ class OSNotification extends JSONStringRepresentable {
       this.rawPayload = decoder.convert(raw);
     }
 
-    if (json.containsKey('buttons')) {
-      this.buttons = List<OSActionButton>.empty(growable: true);
-      var btns = json['buttons'] as List<dynamic>;
+    if (json.containsKey('actionButtons')) {
+      this.actionButtons = List<OSActionButton>.empty(growable: true);
+      var btns = json['actionButtons'] as List<dynamic>;
       for (var btn in btns) {
         var serialized = btn.cast<String, dynamic>();
-        this.buttons!.add(OSActionButton.fromJson(serialized));
+        this.actionButtons!.add(OSActionButton.fromJson(serialized));
       }
     }
   }
@@ -277,10 +277,10 @@ class OSNotification extends JSONStringRepresentable {
       if (this.sound != null) 'sound': this.sound,
       if (this.title != null) 'title': this.title,
       if (this.body != null) 'body': this.body,
-      if (this.launchUrl != null) 'launchUrl': this.launchUrl,
+      if (this.launchURL != null) 'launchURL': this.launchURL,
       if (this.additionalData != null) 'additionalData': this.additionalData,
-      if (this.buttons != null)
-        'buttons': this.buttons!
+      if (this.actionButtons != null)
+        'actionButtons': this.actionButtons!
             .map((button) => button.mapRepresentation())
             .toList(),
       if (this.rawPayload != null) 'rawPayload': this.rawPayload,

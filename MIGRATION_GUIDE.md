@@ -9,6 +9,25 @@ This release removes CocoaPods support on iOS. The plugin is now distributed onl
 
 See the README's "iOS: Swift Package Manager only" section for the full steps.
 
+## `OSNotification` property renames
+
+Two `OSNotification` properties were renamed to match the native SDKs and other wrappers:
+
+| Before      | After           |
+| ----------- | --------------- |
+| `buttons`   | `actionButtons` |
+| `launchUrl` | `launchURL`     |
+
+```dart
+// Before
+final url = event.notification.launchUrl;
+final buttons = event.notification.buttons;
+
+// After
+final url = event.notification.launchURL;
+final buttons = event.notification.actionButtons;
+```
+
 # Flutter v5.0.0 Migration Guide
 
 #### ⚠️ Migration Advisory for current OneSignal customers

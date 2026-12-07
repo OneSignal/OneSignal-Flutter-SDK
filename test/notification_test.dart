@@ -11,12 +11,12 @@ const validNotificationJson = {
   'title': 'Test Title',
   'body': 'Test Body',
   'sound': 'default',
-  'launchUrl': 'https://example.com',
+  'launchURL': 'https://example.com',
   'templateId': 'template-456',
   'templateName': 'Template Name',
   'rawPayload': '{"key":"value"}',
   'additionalData': {'custom_key': 'custom_value'},
-  'buttons': [
+  'actionButtons': [
     {'id': 'btn1', 'text': 'Button 1'},
     {'id': 'btn2', 'text': 'Button 2', 'icon': 'icon.png'},
   ],
@@ -73,7 +73,7 @@ void main() {
       expect(notification.title, 'Test Title');
       expect(notification.body, 'Test Body');
       expect(notification.sound, 'default');
-      expect(notification.launchUrl, 'https://example.com');
+      expect(notification.launchURL, 'https://example.com');
       expect(notification.templateId, 'template-456');
       expect(notification.templateName, 'Template Name');
     });
@@ -86,7 +86,7 @@ void main() {
       expect(notification.title, isNull);
       expect(notification.body, isNull);
       expect(notification.sound, isNull);
-      expect(notification.launchUrl, isNull);
+      expect(notification.launchURL, isNull);
     });
 
     test('parses additionalData correctly', () {
@@ -96,16 +96,16 @@ void main() {
       expect(notification.additionalData!['custom_key'], 'custom_value');
     });
 
-    test('parses buttons correctly', () {
+    test('parses actionButtons correctly', () {
       final notification = OSNotification(validNotificationJson);
 
-      expect(notification.buttons, isNotNull);
-      expect(notification.buttons!.length, 2);
-      expect(notification.buttons![0].id, 'btn1');
-      expect(notification.buttons![0].text, 'Button 1');
-      expect(notification.buttons![1].id, 'btn2');
-      expect(notification.buttons![1].text, 'Button 2');
-      expect(notification.buttons![1].icon, 'icon.png');
+      expect(notification.actionButtons, isNotNull);
+      expect(notification.actionButtons!.length, 2);
+      expect(notification.actionButtons![0].id, 'btn1');
+      expect(notification.actionButtons![0].text, 'Button 1');
+      expect(notification.actionButtons![1].id, 'btn2');
+      expect(notification.actionButtons![1].text, 'Button 2');
+      expect(notification.actionButtons![1].icon, 'icon.png');
     });
 
     test('parses iOS-specific parameters', () {
@@ -217,8 +217,8 @@ void main() {
       expect(decoded['body'], 'Test Body');
       expect(decoded['rawPayload'], {'key': 'value'});
       expect(decoded['additionalData'], {'custom_key': 'custom_value'});
-      expect(decoded['buttons'], hasLength(2));
-      expect(decoded['buttons'][1], {
+      expect(decoded['actionButtons'], hasLength(2));
+      expect(decoded['actionButtons'][1], {
         'id': 'btn2',
         'text': 'Button 2',
         'icon': 'icon.png',
