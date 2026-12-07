@@ -94,17 +94,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     onInfoTap: () => _showTooltipDialog(context, 'push'),
                   ),
                   SendPushSection(
-                    onInfoTap:
-                        () =>
-                            _showTooltipDialog(context, 'sendPushNotification'),
+                    onInfoTap: () =>
+                        _showTooltipDialog(context, 'sendPushNotification'),
                   ),
                   InAppSection(
-                    onInfoTap:
-                        () => _showTooltipDialog(context, 'inAppMessaging'),
+                    onInfoTap: () =>
+                        _showTooltipDialog(context, 'inAppMessaging'),
                   ),
                   SendIamSection(
-                    onInfoTap:
-                        () => _showTooltipDialog(context, 'sendInAppMessage'),
+                    onInfoTap: () =>
+                        _showTooltipDialog(context, 'sendInAppMessage'),
                   ),
                   AliasesSection(
                     onInfoTap: () => _showTooltipDialog(context, 'aliases'),
@@ -125,16 +124,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     onInfoTap: () => _showTooltipDialog(context, 'triggers'),
                   ),
                   CustomEventsSection(
-                    onInfoTap:
-                        () => _showTooltipDialog(context, 'customEvents'),
+                    onInfoTap: () =>
+                        _showTooltipDialog(context, 'customEvents'),
                   ),
                   LocationSection(
                     onInfoTap: () => _showTooltipDialog(context, 'location'),
                   ),
                   if (defaultTargetPlatform == TargetPlatform.iOS)
                     LiveActivitiesSection(
-                      onInfoTap:
-                          () => _showTooltipDialog(context, 'liveActivities'),
+                      onInfoTap: () =>
+                          _showTooltipDialog(context, 'liveActivities'),
                     ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),

@@ -44,12 +44,11 @@ class TagsSection extends StatelessWidget {
                 onPressed: () async {
                   final result = await showDialog<MapEntry<String, String>>(
                     context: context,
-                    builder:
-                        (_) => const PairInputDialog(
-                          title: 'Add Tag',
-                          keySemanticsLabel: 'tag_key_input',
-                          valueSemanticsLabel: 'tag_value_input',
-                        ),
+                    builder: (_) => const PairInputDialog(
+                      title: 'Add Tag',
+                      keySemanticsLabel: 'tag_key_input',
+                      valueSemanticsLabel: 'tag_value_input',
+                    ),
                   );
                   if (result != null) {
                     vm.addTag(result.key, result.value);
@@ -62,9 +61,8 @@ class TagsSection extends StatelessWidget {
                 onPressed: () async {
                   final result = await showDialog<Map<String, String>>(
                     context: context,
-                    builder:
-                        (_) =>
-                            const MultiPairInputDialog(title: 'Add Multiple Tags'),
+                    builder: (_) =>
+                        const MultiPairInputDialog(title: 'Add Multiple Tags'),
                   );
                   if (result != null) {
                     vm.addTags(result);
@@ -78,11 +76,10 @@ class TagsSection extends StatelessWidget {
                   onPressed: () async {
                     final result = await showDialog<List<String>>(
                       context: context,
-                      builder:
-                          (_) => MultiSelectRemoveDialog(
-                            title: 'Remove Tags',
-                            items: vm.tagsList,
-                          ),
+                      builder: (_) => MultiSelectRemoveDialog(
+                        title: 'Remove Tags',
+                        items: vm.tagsList,
+                      ),
                     );
                     if (result != null) {
                       vm.removeSelectedTags(result);

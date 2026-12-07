@@ -76,10 +76,9 @@ class DialogAction extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget button = TextButton(
       onPressed: onPressed,
-      style:
-          isCancel
-              ? TextButton.styleFrom(foregroundColor: AppColors.osGrey700)
-              : null,
+      style: isCancel
+          ? TextButton.styleFrom(foregroundColor: AppColors.osGrey700)
+          : null,
       child: Text(label),
     );
     if (identifier != null) {
@@ -218,10 +217,9 @@ class _SingleInputDialogState extends State<SingleInputDialog> {
         DialogAction(
           label: widget.confirmLabel,
           identifier: 'singleinput_confirm_button',
-          onPressed:
-              _controller.text.isEmpty
-                  ? null
-                  : () => Navigator.pop(context, _controller.text),
+          onPressed: _controller.text.isEmpty
+              ? null
+              : () => Navigator.pop(context, _controller.text),
         ),
       ],
     );
@@ -295,13 +293,12 @@ class _PairInputDialogState extends State<PairInputDialog> {
         DialogAction(
           label: 'Add',
           identifier: 'singlepair_confirm_button',
-          onPressed:
-              _isValid
-                  ? () => Navigator.pop(
-                    context,
-                    MapEntry(_keyController.text, _valueController.text),
-                  )
-                  : null,
+          onPressed: _isValid
+              ? () => Navigator.pop(
+                  context,
+                  MapEntry(_keyController.text, _valueController.text),
+                )
+              : null,
         ),
       ],
     );
@@ -427,17 +424,15 @@ class _MultiPairInputDialogState extends State<MultiPairInputDialog> {
         DialogAction(
           label: 'Add All',
           identifier: 'multipair_confirm_button',
-          onPressed:
-              _allValid
-                  ? () {
-                    final pairs = <String, String>{};
-                    for (var i = 0; i < _keyControllers.length; i++) {
-                      pairs[_keyControllers[i].text] =
-                          _valueControllers[i].text;
-                    }
-                    Navigator.pop(context, pairs);
+          onPressed: _allValid
+              ? () {
+                  final pairs = <String, String>{};
+                  for (var i = 0; i < _keyControllers.length; i++) {
+                    pairs[_keyControllers[i].text] = _valueControllers[i].text;
                   }
-                  : null,
+                  Navigator.pop(context, pairs);
+                }
+              : null,
         ),
       ],
     );
@@ -498,10 +493,9 @@ class _MultiSelectRemoveDialogState extends State<MultiSelectRemoveDialog> {
         DialogAction(
           label: 'Remove (${_selected.length})',
           identifier: 'multiselect_confirm_button',
-          onPressed:
-              _selected.isEmpty
-                  ? null
-                  : () => Navigator.pop(context, _selected.toList()),
+          onPressed: _selected.isEmpty
+              ? null
+              : () => Navigator.pop(context, _selected.toList()),
         ),
       ],
     );
@@ -611,19 +605,17 @@ class _OutcomeDialogState extends State<OutcomeDialog> {
         DialogAction(
           label: 'Send',
           identifier: 'outcome_send_button',
-          onPressed:
-              _isValid
-                  ? () {
-                    Navigator.pop(context, {
-                      'type': _type,
-                      'name': _nameController.text,
-                      'value':
-                          _type == OutcomeType.withValue
-                              ? double.parse(_valueController.text)
-                              : null,
-                    });
-                  }
-                  : null,
+          onPressed: _isValid
+              ? () {
+                  Navigator.pop(context, {
+                    'type': _type,
+                    'name': _nameController.text,
+                    'value': _type == OutcomeType.withValue
+                        ? double.parse(_valueController.text)
+                        : null,
+                  });
+                }
+              : null,
         ),
       ],
     );
@@ -701,21 +693,20 @@ class _TrackEventDialogState extends State<TrackEventDialog> {
         DialogAction(
           label: 'Track',
           identifier: 'event_track_button',
-          onPressed:
-              _isValid
-                  ? () {
-                    Map<String, dynamic>? props;
-                    if (_propsController.text.isNotEmpty) {
-                      props =
-                          jsonDecode(_propsController.text)
-                              as Map<String, dynamic>;
-                    }
-                    Navigator.pop(context, {
-                      'name': _nameController.text,
-                      'properties': props,
-                    });
+          onPressed: _isValid
+              ? () {
+                  Map<String, dynamic>? props;
+                  if (_propsController.text.isNotEmpty) {
+                    props =
+                        jsonDecode(_propsController.text)
+                            as Map<String, dynamic>;
                   }
-                  : null,
+                  Navigator.pop(context, {
+                    'name': _nameController.text,
+                    'properties': props,
+                  });
+                }
+              : null,
         ),
       ],
     );
@@ -771,13 +762,12 @@ class _CustomNotificationDialogState extends State<CustomNotificationDialog> {
         DialogAction.cancel(onPressed: () => Navigator.pop(context)),
         DialogAction(
           label: 'Send',
-          onPressed:
-              _isValid
-                  ? () => Navigator.pop(context, {
-                    'title': _titleController.text,
-                    'body': _bodyController.text,
-                  })
-                  : null,
+          onPressed: _isValid
+              ? () => Navigator.pop(context, {
+                  'title': _titleController.text,
+                  'body': _bodyController.text,
+                })
+              : null,
         ),
       ],
     );

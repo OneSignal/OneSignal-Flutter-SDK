@@ -5,10 +5,9 @@ import '../theme.dart';
 // The default press overlay takes the label color, which turns white-on-red
 // buttons pink.
 final _pressOverlay = WidgetStateProperty.resolveWith<Color?>(
-  (states) =>
-      states.contains(WidgetState.pressed)
-          ? Colors.black.withValues(alpha: 0.12)
-          : null,
+  (states) => states.contains(WidgetState.pressed)
+      ? Colors.black.withValues(alpha: 0.12)
+      : null,
 );
 
 ButtonStyle _baseStyle({
@@ -19,16 +18,14 @@ ButtonStyle _baseStyle({
 }) {
   return ButtonStyle(
     backgroundColor: WidgetStateProperty.resolveWith(
-      (states) =>
-          states.contains(WidgetState.disabled)
-              ? disabledBackground
-              : background,
+      (states) => states.contains(WidgetState.disabled)
+          ? disabledBackground
+          : background,
     ),
     foregroundColor: WidgetStateProperty.resolveWith(
-      (states) =>
-          states.contains(WidgetState.disabled)
-              ? AppColors.osGrey500
-              : foreground,
+      (states) => states.contains(WidgetState.disabled)
+          ? AppColors.osGrey500
+          : foreground,
     ),
     overlayColor: _pressOverlay,
     side: side == null ? null : WidgetStatePropertyAll(side),

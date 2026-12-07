@@ -38,8 +38,7 @@ class PreferencesService {
 
   // In-app messaging paused
   bool get iamPaused => _prefs.getBool(_keyIamPaused) ?? false;
-  Future<void> setIamPaused(bool value) =>
-      _prefs.setBool(_keyIamPaused, value);
+  Future<void> setIamPaused(bool value) => _prefs.setBool(_keyIamPaused, value);
 
   // Language
   String get language => _prefs.getString(_keyLanguage) ?? '';

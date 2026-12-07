@@ -42,13 +42,12 @@ class EmailsSection extends StatelessWidget {
             onPressed: () async {
               final result = await showDialog<String>(
                 context: context,
-                builder:
-                    (_) => const SingleInputDialog(
-                      title: 'Add Email',
-                      fieldLabel: 'Email',
-                      keyboardType: TextInputType.emailAddress,
-                      semanticsLabel: 'email_input',
-                    ),
+                builder: (_) => const SingleInputDialog(
+                  title: 'Add Email',
+                  fieldLabel: 'Email',
+                  keyboardType: TextInputType.emailAddress,
+                  semanticsLabel: 'email_input',
+                ),
               );
               if (result != null) {
                 vm.addEmail(result);

@@ -45,8 +45,9 @@ class PushSection extends StatelessWidget {
                     label: 'Opted In',
                     value: vm.pushEnabled,
                     semanticsLabel: 'push_enabled_toggle',
-                    onChanged:
-                        vm.hasNotificationPermission ? vm.togglePush : null,
+                    onChanged: vm.hasNotificationPermission
+                        ? vm.togglePush
+                        : null,
                   ),
                 ],
               ),

@@ -9,16 +9,15 @@ const _deviceChannel = MethodChannel('com.onesignal.sdkdemo/device');
 Future<bool>? _osConfirmsCopyFuture;
 
 /// Android 13+ shows its own clipboard preview, which a snackbar would cover.
-Future<bool> _osConfirmsCopy() =>
-    _osConfirmsCopyFuture ??= () async {
-      if (defaultTargetPlatform != TargetPlatform.android) return false;
-      try {
-        final sdkInt = await _deviceChannel.invokeMethod<int>('sdkInt');
-        return (sdkInt ?? 0) >= 33;
-      } catch (_) {
-        return false;
-      }
-    }();
+Future<bool> _osConfirmsCopy() => _osConfirmsCopyFuture ??= () async {
+  if (defaultTargetPlatform != TargetPlatform.android) return false;
+  try {
+    final sdkInt = await _deviceChannel.invokeMethod<int>('sdkInt');
+    return (sdkInt ?? 0) >= 33;
+  } catch (_) {
+    return false;
+  }
+}();
 
 /// Label on the left, [trailing] on the right, per styles.md "Card Rows".
 class CardRow extends StatelessWidget {
@@ -98,25 +97,24 @@ class CardKvRow extends StatelessWidget {
 
     return CardRow(
       label: label,
-      trailing:
-          copyable && isSet
-              ? SizedBox(
-                height: _copyTargetHeight,
-                child: Stack(
-                  alignment: Alignment.centerRight,
-                  children: [
-                    valueRow,
-                    Positioned(
-                      top: 0,
-                      right: 0,
-                      bottom: 0,
-                      width: _copyTargetWidth,
-                      child: _CopyTarget(label: label, value: current),
-                    ),
-                  ],
-                ),
-              )
-              : valueRow,
+      trailing: copyable && isSet
+          ? SizedBox(
+              height: _copyTargetHeight,
+              child: Stack(
+                alignment: Alignment.centerRight,
+                children: [
+                  valueRow,
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    bottom: 0,
+                    width: _copyTargetWidth,
+                    child: _CopyTarget(label: label, value: current),
+                  ),
+                ],
+              ),
+            )
+          : valueRow,
     );
   }
 }

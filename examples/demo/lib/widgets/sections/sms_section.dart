@@ -42,13 +42,12 @@ class SmsSection extends StatelessWidget {
             onPressed: () async {
               final result = await showDialog<String>(
                 context: context,
-                builder:
-                    (_) => const SingleInputDialog(
-                      title: 'Add SMS',
-                      fieldLabel: 'SMS Number',
-                      keyboardType: TextInputType.phone,
-                      semanticsLabel: 'sms_input',
-                    ),
+                builder: (_) => const SingleInputDialog(
+                  title: 'Add SMS',
+                  fieldLabel: 'SMS Number',
+                  keyboardType: TextInputType.phone,
+                  semanticsLabel: 'sms_input',
+                ),
               );
               if (result != null) {
                 vm.addSms(result);
