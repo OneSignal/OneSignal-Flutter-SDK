@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onesignal_flutter/src/inappmessage.dart';
 import 'package:onesignal_flutter/src/utils.dart';
 
-const validMessageJson = {'message_id': 'test-message-id-123'};
+const validMessageJson = {'messageId': 'test-message-id-123'};
 
 const validClickResultJson = {
   'actionId': 'action-123',
@@ -21,7 +21,7 @@ void _testMessageEvent<T extends JSONStringRepresentable>(
       expect(event, isNotNull);
     });
 
-    test('creates from JSON with null message_id', () {
+    test('creates from JSON with null messageId', () {
       final json = {'message': <String, dynamic>{}};
       final event = constructor(json);
       expect(event, isNotNull);
@@ -38,13 +38,13 @@ void _testMessageEvent<T extends JSONStringRepresentable>(
 
 void main() {
   group('OSInAppMessage', () {
-    test('creates from valid JSON with message_id', () {
+    test('creates from valid JSON with messageId', () {
       final message = OSInAppMessage(validMessageJson);
 
-      expect(message.messageId, validMessageJson['message_id']);
+      expect(message.messageId, validMessageJson['messageId']);
     });
 
-    test('creates from JSON with null message_id', () {
+    test('creates from JSON with null messageId', () {
       final json = <String, dynamic>{};
       final message = OSInAppMessage(json);
 
@@ -52,16 +52,16 @@ void main() {
     });
 
     test('jsonRepresentation returns correct JSON string', () {
-      // Test with valid message_id
+      // Test with valid messageId
       final message1 = OSInAppMessage(validMessageJson);
       final jsonString1 = message1.jsonRepresentation();
-      expect(jsonString1, contains('"message_id": "test-message-id-123"'));
+      expect(jsonString1, contains('"messageId": "test-message-id-123"'));
 
-      // Test with null message_id
+      // Test with null messageId
       final json = <String, dynamic>{};
       final message2 = OSInAppMessage(json);
       final jsonString2 = message2.jsonRepresentation();
-      expect(jsonString2, contains('"message_id"'));
+      expect(jsonString2, contains('"messageId"'));
       expect(jsonString2, contains('null'));
     });
   });
@@ -134,7 +134,7 @@ void main() {
 
     test('jsonRepresentation returns correct JSON string', () {
       final json = {
-        'message': {'message_id': 'test-message-id-123'},
+        'message': {'messageId': 'test-message-id-123'},
         'result': {
           'actionId': 'action-123',
           'url': 'https://example.com',

@@ -39,7 +39,7 @@ static BOOL inAppMessagesAvailable(void) {
 // links that class, which breaks builds that exclude OneSignalInAppMessages.
 static NSDictionary *messageJson(OSInAppMessage *message) {
   NSMutableDictionary *json = [NSMutableDictionary new];
-  json[@"message_id"] = message.messageId;
+  json[@"messageId"] = message.messageId;
   return json;
 }
 

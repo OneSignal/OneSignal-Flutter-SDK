@@ -169,7 +169,7 @@ class OneSignalSerializer {
     static HashMap<String, Object> convertInAppMessageToMap(IInAppMessage message) {
         HashMap<String, Object> hash = new HashMap<>();
 
-        hash.put("message_id", message.getMessageId());
+        hash.put("messageId", message.getMessageId());
 
         return hash;
     }

@@ -4,7 +4,7 @@ import 'package:onesignal_flutter/src/inappmessages.dart';
 
 import 'mock_channel.dart';
 
-const validMessageJson = {'message_id': 'test-message-id-123'};
+const validMessageJson = {'messageId': 'test-message-id-123'};
 
 const validClickResultJson = {
   'actionId': 'action-123',

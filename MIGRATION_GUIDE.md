@@ -28,14 +28,15 @@ final url = event.notification.launchURL;
 final buttons = event.notification.actionButtons;
 ```
 
-## Click result JSON keys
+## Click result and in-app message JSON keys
 
-The output of `jsonRepresentation()` and `mapRepresentation()` on `OSNotificationClickResult` and `OSInAppMessageClickResult` now uses camelCase keys, matching the native SDKs and other wrappers. The Dart property names are unchanged.
+The output of `jsonRepresentation()` and `mapRepresentation()` on `OSNotificationClickResult`, `OSInAppMessageClickResult` and `OSInAppMessage` now uses camelCase keys, matching the native SDKs and other wrappers. The Dart property names are unchanged.
 
 | Before            | After            |
 | ----------------- | ---------------- |
 | `action_id`       | `actionId`       |
 | `closing_message` | `closingMessage` |
+| `message_id`      | `messageId`      |
 
 Update any code that parses these JSON strings or maps by key.
 

@@ -55,10 +55,10 @@ class OSInAppMessage extends JSONStringRepresentable {
   String? messageId;
 
   OSInAppMessage(Map<String, dynamic> json) {
-    this.messageId = json["message_id"];
+    this.messageId = json["messageId"];
   }
 
-  Map<String, dynamic> mapRepresentation() => {'message_id': this.messageId};
+  Map<String, dynamic> mapRepresentation() => {'messageId': this.messageId};
 
   String jsonRepresentation() => convertToJsonString(mapRepresentation());
 }
