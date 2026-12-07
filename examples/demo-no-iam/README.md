@@ -36,9 +36,19 @@ Run with the helper script so Flutter resolves native dependencies with
 ```
 
 If you build from Xcode, Android Studio, or `flutter build` directly, set
-`ONESIGNAL_DISABLE_IN_APP_MESSAGES=true` in that environment too. If you switch
-an existing checkout between flag values, clear cached packages as described in
-the main README.
+`ONESIGNAL_DISABLE_IN_APP_MESSAGES=true` in that environment too.
+
+If you switch an existing checkout between flag values, clear cached packages and
+rebuild with only the in-app messages flag set, so location stays included:
+
+```sh
+# iOS
+rm -rf ~/Library/Caches/org.swift.swiftpm ~/Library/Developer/Xcode/DerivedData/*
+ONESIGNAL_DISABLE_IN_APP_MESSAGES=true flutter build ios
+
+# Android
+ONESIGNAL_DISABLE_IN_APP_MESSAGES=true flutter build apk
+```
 
 The iOS project includes a `OneSignalNotificationServiceExtension` and a
 `OneSignalWidgetExtension` using Swift Package Manager. On iOS 16.2 or newer,
