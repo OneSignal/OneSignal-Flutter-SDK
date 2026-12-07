@@ -304,7 +304,7 @@ void main() {
           'title': 'Test',
           'body': 'Test body',
         },
-        'result': {'action_id': null, 'url': null},
+        'result': {'actionId': null, 'url': null},
       };
 
       test(
@@ -382,7 +382,7 @@ void main() {
             'title': 'First',
             'body': 'Test body',
           },
-          'result': {'action_id': null, 'url': null},
+          'result': {'actionId': null, 'url': null},
         };
         final secondClickData = {
           'notification': {
@@ -390,7 +390,7 @@ void main() {
             'title': 'Second',
             'body': 'Test body',
           },
-          'result': {'action_id': null, 'url': null},
+          'result': {'actionId': null, 'url': null},
         };
         channelController.simulateNotificationEvent(
           'OneSignal#onClickNotification',

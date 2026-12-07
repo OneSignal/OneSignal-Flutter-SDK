@@ -2,12 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onesignal_flutter/src/inappmessage.dart';
 import 'package:onesignal_flutter/src/utils.dart';
 
-const validMessageJson = {'message_id': 'test-message-id-123'};
+const validMessageJson = {'messageId': 'test-message-id-123'};
 
 const validClickResultJson = {
-  'action_id': 'action-123',
+  'actionId': 'action-123',
   'url': 'https://example.com',
-  'closing_message': true,
+  'closingMessage': true,
 };
 
 void _testMessageEvent<T extends JSONStringRepresentable>(
@@ -21,7 +21,7 @@ void _testMessageEvent<T extends JSONStringRepresentable>(
       expect(event, isNotNull);
     });
 
-    test('creates from JSON with null message_id', () {
+    test('creates from JSON with null messageId', () {
       final json = {'message': <String, dynamic>{}};
       final event = constructor(json);
       expect(event, isNotNull);
@@ -38,13 +38,13 @@ void _testMessageEvent<T extends JSONStringRepresentable>(
 
 void main() {
   group('OSInAppMessage', () {
-    test('creates from valid JSON with message_id', () {
+    test('creates from valid JSON with messageId', () {
       final message = OSInAppMessage(validMessageJson);
 
-      expect(message.messageId, validMessageJson['message_id']);
+      expect(message.messageId, validMessageJson['messageId']);
     });
 
-    test('creates from JSON with null message_id', () {
+    test('creates from JSON with null messageId', () {
       final json = <String, dynamic>{};
       final message = OSInAppMessage(json);
 
@@ -52,16 +52,16 @@ void main() {
     });
 
     test('jsonRepresentation returns correct JSON string', () {
-      // Test with valid message_id
+      // Test with valid messageId
       final message1 = OSInAppMessage(validMessageJson);
       final jsonString1 = message1.jsonRepresentation();
-      expect(jsonString1, contains('"message_id": "test-message-id-123"'));
+      expect(jsonString1, contains('"messageId": "test-message-id-123"'));
 
-      // Test with null message_id
+      // Test with null messageId
       final json = <String, dynamic>{};
       final message2 = OSInAppMessage(json);
       final jsonString2 = message2.jsonRepresentation();
-      expect(jsonString2, contains('"message_id"'));
+      expect(jsonString2, contains('"messageId"'));
       expect(jsonString2, contains('null'));
     });
   });
@@ -76,7 +76,7 @@ void main() {
     });
 
     test('creates from minimal JSON', () {
-      final json = <String, dynamic>{'closing_message': false};
+      final json = <String, dynamic>{'closingMessage': false};
       final result = OSInAppMessageClickResult(json);
 
       expect(result.actionId, isNull);
@@ -88,19 +88,19 @@ void main() {
       final result = OSInAppMessageClickResult(validClickResultJson);
       final jsonString = result.jsonRepresentation();
 
-      expect(jsonString, contains('"action_id": "action-123"'));
+      expect(jsonString, contains('"actionId": "action-123"'));
       expect(jsonString, contains('"url": "https://example.com"'));
-      expect(jsonString, contains('"closing_message": true'));
+      expect(jsonString, contains('"closingMessage": true'));
     });
 
     test('jsonRepresentation handles null optional fields', () {
-      final json = <String, dynamic>{'closing_message': false};
+      final json = <String, dynamic>{'closingMessage': false};
       final result = OSInAppMessageClickResult(json);
       final jsonString = result.jsonRepresentation();
 
-      expect(jsonString, contains('"action_id": null'));
+      expect(jsonString, contains('"actionId": null'));
       expect(jsonString, contains('"url": null'));
-      expect(jsonString, contains('"closing_message": false'));
+      expect(jsonString, contains('"closingMessage": false'));
     });
   });
 
@@ -109,7 +109,7 @@ void main() {
       final json = {
         'message': validMessageJson,
         'result': validClickResultJson,
-        'closing_message': false,
+        'closingMessage': false,
       };
       final event = OSInAppMessageClickEvent(json);
 
@@ -122,7 +122,7 @@ void main() {
     test('creates from JSON with minimal fields', () {
       final json = {
         'message': validMessageJson,
-        'result': {'closing_message': false},
+        'result': {'closingMessage': false},
       };
       final event = OSInAppMessageClickEvent(json);
 
@@ -134,11 +134,11 @@ void main() {
 
     test('jsonRepresentation returns correct JSON string', () {
       final json = {
-        'message': {'message_id': 'test-message-id-123'},
+        'message': {'messageId': 'test-message-id-123'},
         'result': {
-          'action_id': 'action-123',
+          'actionId': 'action-123',
           'url': 'https://example.com',
-          'closing_message': true,
+          'closingMessage': true,
         },
       };
       final event = OSInAppMessageClickEvent(json);

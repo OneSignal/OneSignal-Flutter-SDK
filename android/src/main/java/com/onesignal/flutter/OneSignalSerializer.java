@@ -50,7 +50,7 @@ class OneSignalSerializer {
         if (notification.getBigPicture() != null) hash.put("bigPicture", notification.getBigPicture());
         if (notification.getSmallIconAccentColor() != null)
             hash.put("smallIconAccentColor", notification.getSmallIconAccentColor());
-        if (notification.getLaunchURL() != null) hash.put("launchUrl", notification.getLaunchURL());
+        if (notification.getLaunchURL() != null) hash.put("launchURL", notification.getLaunchURL());
         if (notification.getSound() != null) hash.put("sound", notification.getSound());
         if (notification.getLedColor() != null) hash.put("ledColor", notification.getLedColor());
         hash.put("lockScreenVisibility", notification.getLockScreenVisibility());
@@ -64,7 +64,7 @@ class OneSignalSerializer {
                 && notification.getAdditionalData().length() > 0)
             hash.put("additionalData", convertJSONObjectToHashMap(notification.getAdditionalData()));
         if (notification.getActionButtons() != null) {
-            hash.put("buttons", convertActionButtonsToMap(notification.getActionButtons()));
+            hash.put("actionButtons", convertActionButtonsToMap(notification.getActionButtons()));
         }
         hash.put("rawPayload", notification.getRawPayload());
         return hash;
@@ -93,7 +93,7 @@ class OneSignalSerializer {
             throws JSONException {
         HashMap<String, Object> hash = new HashMap<>();
 
-        hash.put("action_id", result.getActionId());
+        hash.put("actionId", result.getActionId());
         hash.put("url", result.getUrl());
 
         return hash;
@@ -123,9 +123,9 @@ class OneSignalSerializer {
             throws JSONException {
         HashMap<String, Object> hash = new HashMap<>();
 
-        hash.put("action_id", result.getActionId());
+        hash.put("actionId", result.getActionId());
         hash.put("url", result.getUrl());
-        hash.put("closing_message", result.getClosingMessage());
+        hash.put("closingMessage", result.getClosingMessage());
 
         return hash;
     }
@@ -169,7 +169,7 @@ class OneSignalSerializer {
     static HashMap<String, Object> convertInAppMessageToMap(IInAppMessage message) {
         HashMap<String, Object> hash = new HashMap<>();
 
-        hash.put("message_id", message.getMessageId());
+        hash.put("messageId", message.getMessageId());
 
         return hash;
     }

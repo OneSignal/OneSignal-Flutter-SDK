@@ -77,13 +77,13 @@
   if (self.body)
     json[@"body"] = self.body;
   if (self.launchURL)
-    json[@"launchUrl"] = self.launchURL;
+    json[@"launchURL"] = self.launchURL;
   if (self.additionalData)
     json[@"additionalData"] = self.additionalData;
   if (self.attachments)
     json[@"attachments"] = self.attachments;
   if (self.actionButtons)
-    json[@"buttons"] = self.actionButtons;
+    json[@"actionButtons"] = self.actionButtons;
   if (self.category)
     json[@"category"] = self.category;
 
@@ -106,7 +106,7 @@
 - (NSDictionary *)toJson {
   NSMutableDictionary *json = [NSMutableDictionary new];
 
-  json[@"action_id"] = self.actionId;
+  json[@"actionId"] = self.actionId;
   json[@"url"] = self.url;
 
   return json;
