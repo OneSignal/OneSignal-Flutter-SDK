@@ -54,10 +54,9 @@ class AppText {
 }
 
 final _controlFill = WidgetStateProperty.resolveWith(
-  (states) =>
-      states.contains(WidgetState.selected)
-          ? AppColors.osPrimary
-          : AppColors.osGrey600,
+  (states) => states.contains(WidgetState.selected)
+      ? AppColors.osPrimary
+      : AppColors.osGrey600,
 );
 
 class AppTheme {
@@ -124,10 +123,9 @@ class AppTheme {
       radioTheme: RadioThemeData(fillColor: _controlFill),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected)
-                  ? AppColors.osPrimary
-                  : Colors.transparent,
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.osPrimary
+              : Colors.transparent,
         ),
         side: const BorderSide(color: AppColors.osGrey600, width: 2),
       ),

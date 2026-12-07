@@ -105,7 +105,9 @@ class OneSignalApiService {
         final decoded = jsonDecode(response.body);
         if (_isTransientSendFailure(decoded)) {
           if (attempt < maxAttempts) {
-            await Future<void>.delayed(Duration(milliseconds: backoffMs(attempt)));
+            await Future<void>.delayed(
+              Duration(milliseconds: backoffMs(attempt)),
+            );
             continue;
           }
           debugPrint('Send notification failed: ${response.body}');
@@ -169,8 +171,10 @@ class OneSignalApiService {
   Future<bool> endLiveActivity(String activityId) async {
     try {
       final dismissalDate =
-          DateTime.now().add(const Duration(seconds: 5)).millisecondsSinceEpoch ~/
-              1000;
+          DateTime.now()
+              .add(const Duration(seconds: 5))
+              .millisecondsSinceEpoch ~/
+          1000;
       final response = await http.post(
         Uri.parse(
           'https://api.onesignal.com/apps/$_appId/live_activities/$activityId/notifications',

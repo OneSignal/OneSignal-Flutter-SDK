@@ -68,21 +68,20 @@ class _LogViewState extends State<LogView> {
         color: AppColors.osLogBackground,
         child: ValueListenableBuilder<List<LogEntry>>(
           valueListenable: LogService.entries,
-          builder:
-              (context, logs, _) => Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildHeader(logs.length),
-                  if (!_collapsed) ...[
-                    const ColoredBox(
-                      color: AppColors.osLogBorder,
-                      child: SizedBox(height: 1),
-                    ),
-                    _buildBody(logs),
-                  ],
-                ],
-              ),
+          builder: (context, logs, _) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildHeader(logs.length),
+              if (!_collapsed) ...[
+                const ColoredBox(
+                  color: AppColors.osLogBorder,
+                  child: SizedBox(height: 1),
+                ),
+                _buildBody(logs),
+              ],
+            ],
+          ),
         ),
       ),
     );

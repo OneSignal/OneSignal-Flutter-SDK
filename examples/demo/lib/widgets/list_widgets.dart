@@ -171,14 +171,13 @@ class EmptyState extends StatelessWidget {
     return SizedBox(
       height: _stateSlotHeight,
       child: Center(
-        child:
-            sectionKey == null
-                ? label
-                : Semantics(
-                  identifier: '${sectionKey}_empty',
-                  container: true,
-                  child: label,
-                ),
+        child: sectionKey == null
+            ? label
+            : Semantics(
+                identifier: '${sectionKey}_empty',
+                container: true,
+                child: label,
+              ),
       ),
     );
   }
@@ -201,14 +200,13 @@ class LoadingState extends StatelessWidget {
     return SizedBox(
       height: _stateSlotHeight,
       child: Center(
-        child:
-            sectionKey == null
-                ? indicator
-                : Semantics(
-                  identifier: '${sectionKey}_loading',
-                  container: true,
-                  child: indicator,
-                ),
+        child: sectionKey == null
+            ? indicator
+            : Semantics(
+                identifier: '${sectionKey}_loading',
+                container: true,
+                child: indicator,
+              ),
       ),
     );
   }
@@ -289,10 +287,9 @@ class _CollapsibleListState extends State<CollapsibleList> {
     }
 
     final collapsible = widget.items.length > widget.maxVisible;
-    final visibleItems =
-        collapsible && !_expanded
-            ? widget.items.take(widget.maxVisible).toList()
-            : widget.items;
+    final visibleItems = collapsible && !_expanded
+        ? widget.items.take(widget.maxVisible).toList()
+        : widget.items;
     final hidden = widget.items.length - widget.maxVisible;
     final linkStyle = AppText.bodyMedium.copyWith(
       color: AppColors.osPrimary,
@@ -320,7 +317,10 @@ class _CollapsibleListState extends State<CollapsibleList> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(_expanded ? 'Show less' : '$hidden more', style: linkStyle),
+                  Text(
+                    _expanded ? 'Show less' : '$hidden more',
+                    style: linkStyle,
+                  ),
                   Icon(
                     _expanded ? Icons.expand_less : Icons.expand_more,
                     size: 18,

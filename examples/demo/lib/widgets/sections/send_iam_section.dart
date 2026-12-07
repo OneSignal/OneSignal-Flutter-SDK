@@ -24,15 +24,15 @@ class SendIamSection extends StatelessWidget {
           for (final type in InAppMessageType.values)
             type.isPrimary
                 ? PrimaryButton(
-                  label: type.label,
-                  semanticsLabel: 'send_iam_${type.triggerValue}_button',
-                  onPressed: () => vm.sendInAppMessage(type),
-                )
+                    label: type.label,
+                    semanticsLabel: 'send_iam_${type.triggerValue}_button',
+                    onPressed: () => vm.sendInAppMessage(type),
+                  )
                 : SecondaryButton(
-                  label: type.label,
-                  semanticsLabel: 'send_iam_${type.triggerValue}_button',
-                  onPressed: () => vm.sendInAppMessage(type),
-                ),
+                    label: type.label,
+                    semanticsLabel: 'send_iam_${type.triggerValue}_button',
+                    onPressed: () => vm.sendInAppMessage(type),
+                  ),
         ],
       ),
     );

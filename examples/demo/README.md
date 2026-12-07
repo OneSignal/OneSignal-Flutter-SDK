@@ -71,6 +71,7 @@ To test the bundled iOS notification action icons, follow
 ## Other demos
 
 - [`demo-no-location`](../demo-no-location): minimal app without the native location module
+- [`demo-no-iam`](../demo-no-iam): minimal app without the native in-app messages module
 - [`flutter-local-notif`](../flutter-local-notif): OneSignal alongside `flutter_local_notifications`
 
 ## Build Guide

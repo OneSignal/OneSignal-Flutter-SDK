@@ -30,10 +30,7 @@ class CustomEventsSection extends StatelessWidget {
           );
           if (result != null) {
             final name = result['name'] as String;
-            vm.trackEvent(
-              name,
-              result['properties'] as Map<String, dynamic>?,
-            );
+            vm.trackEvent(name, result['properties'] as Map<String, dynamic>?);
             if (context.mounted) {
               context.showSnackBar('Event tracked: $name');
             }

@@ -32,10 +32,9 @@ class LogService {
       ...entries.value,
       LogEntry(_formatTime(DateTime.now()), message),
     ];
-    entries.value =
-        next.length > _maxEntries
-            ? next.sublist(next.length - _maxEntries)
-            : next;
+    entries.value = next.length > _maxEntries
+        ? next.sublist(next.length - _maxEntries)
+        : next;
   }
 
   static void clear() => entries.value = const [];

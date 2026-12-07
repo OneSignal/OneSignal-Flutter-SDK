@@ -101,11 +101,10 @@ class _GuidanceBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 GestureDetector(
-                  onTap:
-                      () => launchUrl(
-                        Uri.parse('https://onesignal.com'),
-                        mode: LaunchMode.externalApplication,
-                      ),
+                  onTap: () => launchUrl(
+                    Uri.parse('https://onesignal.com'),
+                    mode: LaunchMode.externalApplication,
+                  ),
                   child: Text(
                     'Create an app at onesignal.com',
                     style: AppText.bodySmall.copyWith(

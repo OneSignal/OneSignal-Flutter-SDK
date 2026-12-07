@@ -89,10 +89,9 @@ class UserSection extends StatelessWidget {
                       identifier: 'user_language_dropdown',
                       container: true,
                       child: DropdownButton<String>(
-                        value:
-                            _languageOptions.any((o) => o.$2 == vm.language)
-                                ? vm.language
-                                : '',
+                        value: _languageOptions.any((o) => o.$2 == vm.language)
+                            ? vm.language
+                            : '',
                         isDense: true,
                         menuMaxHeight: 320,
                         alignment: AlignmentDirectional.centerEnd,
@@ -124,13 +123,12 @@ class UserSection extends StatelessWidget {
                 onPressed: () async {
                   final result = await showDialog<String>(
                     context: context,
-                    builder:
-                        (_) => const SingleInputDialog(
-                          title: 'Login User',
-                          fieldLabel: 'External User Id',
-                          confirmLabel: 'Login',
-                          semanticsLabel: 'login_user_id_input',
-                        ),
+                    builder: (_) => const SingleInputDialog(
+                      title: 'Login User',
+                      fieldLabel: 'External User Id',
+                      confirmLabel: 'Login',
+                      semanticsLabel: 'login_user_id_input',
+                    ),
                   );
                   if (result != null && context.mounted) {
                     await vm.loginUser(result);

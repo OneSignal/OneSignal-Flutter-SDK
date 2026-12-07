@@ -43,14 +43,13 @@ class AliasesSection extends StatelessWidget {
                 onPressed: () async {
                   final result = await showDialog<MapEntry<String, String>>(
                     context: context,
-                    builder:
-                        (_) => const PairInputDialog(
-                          title: 'Add Alias',
-                          keyLabel: 'Label',
-                          valueLabel: 'ID',
-                          keySemanticsLabel: 'alias_label_input',
-                          valueSemanticsLabel: 'alias_id_input',
-                        ),
+                    builder: (_) => const PairInputDialog(
+                      title: 'Add Alias',
+                      keyLabel: 'Label',
+                      valueLabel: 'ID',
+                      keySemanticsLabel: 'alias_label_input',
+                      valueSemanticsLabel: 'alias_id_input',
+                    ),
                   );
                   if (result != null) {
                     vm.addAlias(result.key, result.value);
@@ -63,12 +62,11 @@ class AliasesSection extends StatelessWidget {
                 onPressed: () async {
                   final result = await showDialog<Map<String, String>>(
                     context: context,
-                    builder:
-                        (_) => const MultiPairInputDialog(
-                          title: 'Add Multiple Aliases',
-                          keyLabel: 'Label',
-                          valueLabel: 'ID',
-                        ),
+                    builder: (_) => const MultiPairInputDialog(
+                      title: 'Add Multiple Aliases',
+                      keyLabel: 'Label',
+                      valueLabel: 'ID',
+                    ),
                   );
                   if (result != null) {
                     vm.addAliases(result);
