@@ -69,6 +69,8 @@ project, you must clear the relevant cache and re-resolve in a shell where the
 variable is exported. Otherwise a stale build can keep (or drop) a module
 regardless of the new value.
 
+The commands below set both variables. Keep only the ones your app needs.
+
 > [!IMPORTANT]
 > When using Xcode or Android Studio, launch the IDE from a terminal that has
 > the variables exported. An IDE launched from the Dock/Finder does not inherit
@@ -80,7 +82,7 @@ Swift Package Manager:
 flutter clean
 rm -rf ios/.build
 rm -rf ~/Library/Caches/org.swift.swiftpm ~/Library/Developer/Xcode/DerivedData/*
-ONESIGNAL_DISABLE_LOCATION=true flutter build ios
+ONESIGNAL_DISABLE_LOCATION=true ONESIGNAL_DISABLE_IN_APP_MESSAGES=true flutter build ios
 ```
 
 In Xcode, you can instead use **File → Packages → Reset Package Caches** (with
@@ -90,7 +92,7 @@ Android Gradle (Gradle re-reads the variables on each configuration, so a clean
 build is usually enough):
 
 ```sh
-ONESIGNAL_DISABLE_LOCATION=true flutter build apk
+ONESIGNAL_DISABLE_LOCATION=true ONESIGNAL_DISABLE_IN_APP_MESSAGES=true flutter build apk
 ```
 
 On CI, key any DerivedData / SwiftPM / Gradle caches on the values of these
