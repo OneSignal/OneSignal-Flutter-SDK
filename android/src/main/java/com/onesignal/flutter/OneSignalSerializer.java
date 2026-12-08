@@ -42,6 +42,8 @@ class OneSignalSerializer {
         }
 
         hash.put("notificationId", notification.getNotificationId());
+        if (notification.getTemplateId() != null) hash.put("templateId", notification.getTemplateId());
+        if (notification.getTemplateName() != null) hash.put("templateName", notification.getTemplateName());
         hash.put("title", notification.getTitle());
 
         if (notification.getBody() != null) hash.put("body", notification.getBody());

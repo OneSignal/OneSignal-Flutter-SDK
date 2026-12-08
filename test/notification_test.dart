@@ -122,6 +122,15 @@ void main() {
       expect(notification.attachments, isNotNull);
     });
 
+    test('parses integer relevanceScore as double', () {
+      final notification = OSNotification({
+        'notificationId': 'id',
+        'relevanceScore': 1,
+      });
+
+      expect(notification.relevanceScore, 1.0);
+    });
+
     test('parses Android-specific parameters', () {
       final notification = OSNotification(androidOnlyJson);
 

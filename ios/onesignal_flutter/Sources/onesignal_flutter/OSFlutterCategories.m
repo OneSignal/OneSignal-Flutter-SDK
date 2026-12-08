@@ -86,6 +86,10 @@
     json[@"actionButtons"] = self.actionButtons;
   if (self.category)
     json[@"category"] = self.category;
+  if (self.relevanceScore)
+    json[@"relevanceScore"] = self.relevanceScore;
+  if (self.interruptionLevel)
+    json[@"interruptionLevel"] = self.interruptionLevel;
 
   return json;
 }
