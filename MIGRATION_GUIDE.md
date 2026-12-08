@@ -1,6 +1,6 @@
 # Flutter Swift Package Manager Migration Guide
 
-This release removes CocoaPods support on iOS. The plugin is now distributed only through Swift Package Manager and requires Flutter 3.44 or newer. It also renames some notification properties and JSON keys to match the native SDKs; see the sections below.
+This release removes CocoaPods support on iOS. The plugin is now distributed only through Swift Package Manager and requires Flutter 3.44 or newer. It also renames some methods, notification properties and JSON keys to match the native SDKs; see the sections below.
 
 - Upgrade to Flutter 3.44 or newer, where Swift Package Manager is on by default. If you turned it off, run `flutter config --enable-swift-package-manager` and remove any `enable-swift-package-manager: false` setting from your `pubspec.yaml`.
 - Remove every `OneSignalXCFramework` pod from your `Podfile`. If other plugins still need CocoaPods, run `pod install`. Otherwise run `pod deintegrate` in `ios/` and delete the `Podfile` and `Podfile.lock`.

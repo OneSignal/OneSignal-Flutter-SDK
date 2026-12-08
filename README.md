@@ -46,7 +46,7 @@ If your app does not use `OneSignal.Location` or `OneSignal.InAppMessages`, you 
 | Environment variable | Excludes | Behavior when excluded |
 | --- | --- | --- |
 | `ONESIGNAL_DISABLE_LOCATION` | Location module | `OneSignal.Location` calls are ignored on Android, and `OneSignal.Location.isShared()` returns `false`. |
-| `ONESIGNAL_DISABLE_IN_APP_MESSAGES` | In-app messages module, including its web view | `OneSignal.InAppMessages` calls are ignored, no in-app messages are shown, and `OneSignal.InAppMessages.arePaused()` returns `true`. |
+| `ONESIGNAL_DISABLE_IN_APP_MESSAGES` | In-app messages module, including its web view | `OneSignal.InAppMessages` calls are ignored, no in-app messages are shown, and `OneSignal.InAppMessages.getPaused()` returns `true`. |
 
 For Swift Package Manager and Android Gradle builds, set the variable to `true`
 in the environment before resolving or building. The value is case-insensitive,
