@@ -1,15 +1,15 @@
+# Flutter Swift Package Manager Migration Guide
+
+CocoaPods is deprecated on iOS. CocoaPods trunk is read-only, so CocoaPods installs stay on OneSignal iOS SDK 5.8.1 and won't get newer iOS fixes or features. CocoaPods support will be removed in the next major release. There are no Dart API changes.
+
+- Turn on Swift Package Manager (on by default in Flutter 3.44 and newer). If you turned it off, run `flutter config --enable-swift-package-manager` and remove any `enable-swift-package-manager: false` setting from your `pubspec.yaml`.
+- Remove every `OneSignalXCFramework` pod from your `Podfile`. If other plugins still need CocoaPods, run `pod install`. Otherwise run `pod deintegrate` in `ios/` and delete the `Podfile` and `Podfile.lock`.
+- Move any Notification Service Extension or Live Activity widget to the `https://github.com/OneSignal/OneSignal-XCFramework` Swift package with the rule **Up to Next Major Version** from `5.8.1`: link `OneSignalExtension` to the extension and `OneSignalFramework` to the widget.
+- Then run `flutter build ios`.
+
+See the README's "iOS: CocoaPods is deprecated, switch to Swift Package Manager" section for the full steps.
+
 # Flutter v5.0.0 Migration Guide
-
-#### ⚠️ Migration Advisory for current OneSignal customers
-
-Our new [user-centric APIs and v5.x.x SDKs](https://onesignal.com/blog/unify-your-users-across-channels-and-devices/) offer an improved user and data management experience. However, they may not be at 1:1 feature parity with our previous versions yet.
-
-If you are migrating an existing app, we suggest using iOS and Android’s Phased Rollout capabilities to ensure that there are no unexpected issues or edge cases. Here is the documentation for each:
-
-- [iOS Phased Rollout](https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases/)
-- [Google Play Staged Rollouts](https://support.google.com/googleplay/android-developer/answer/6346149?hl=en)
-
-If you run into any challenges or have concerns, please contact our support team at support@onesignal.com
 
 # Intro
 
@@ -62,7 +62,7 @@ The Flutter SDK accesses the OneSignal native iOS and Android SDKs. For this upd
 ```
 
 ### CocoaPods
-Update your podfile to use 5.0.0+ of the OneSignalXCFramework pod
+Update your podfile to use 5.0.0+ of the OneSignalXCFramework pod. CocoaPods is deprecated and stays on OneSignal iOS SDK 5.8.1; see the Swift Package Manager guide above.
 ```
 target 'OneSignalNotificationServiceExtension' do
   use_frameworks!

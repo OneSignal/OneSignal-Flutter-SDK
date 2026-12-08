@@ -6,25 +6,25 @@
 
 ---
 
-#### ⚠️ Migration Advisory for current OneSignal customers
-
-Our new [user-centric APIs and v5.x.x SDKs](https://onesignal.com/blog/unify-your-users-across-channels-and-devices/) offer an improved user and data management experience. However, they may not be at 1:1 feature parity with our previous versions yet.
-
-If you are migrating an existing app, we suggest using iOS and Android’s Phased Rollout capabilities to ensure that there are no unexpected issues or edge cases. Here is the documentation for each:
-
-- [iOS Phased Rollout](https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases/)
-- [Google Play Staged Rollouts](https://support.google.com/googleplay/android-developer/answer/6346149?hl=en)
-
-If you run into any challenges or have concerns, please contact our support team at support@onesignal.com
-
----
-
 [OneSignal](https://onesignal.com/) is a free email, sms, push notification, and in-app message service for mobile apps. This SDK makes it easy to integrate your Flutter iOS and/or Android apps with OneSignal.
 
 <p align="center"><img src="https://app.onesignal.com/images/android_and_ios_notification_image.gif" width="500" alt="Flutter Notification"></p>
 
 #### Installation
 See the [Setup Guide](https://documentation.onesignal.com/docs/flutter-sdk-setup) for setup instructions.
+
+#### iOS: CocoaPods is deprecated, switch to Swift Package Manager
+
+CocoaPods trunk became read-only on December 2, 2026, so new OneSignal iOS SDK versions are published only through Swift Package Manager. CocoaPods installs of this plugin stay on OneSignal iOS SDK 5.8.1 and won't get newer iOS fixes or features. CocoaPods support will be removed in the next major release.
+
+Swift Package Manager is on by default in Flutter 3.44 and newer. To migrate an existing app:
+
+1. Turn on Swift Package Manager if it's off: run `flutter config --enable-swift-package-manager` and remove any `enable-swift-package-manager: false` setting from your `pubspec.yaml`.
+2. Remove every `OneSignalXCFramework` pod from your `Podfile`, including any in a Notification Service Extension or Live Activity widget target.
+   - If other plugins still need CocoaPods, run `pod install` in `ios/`.
+   - If nothing else needs CocoaPods, run `pod deintegrate` in `ios/` and delete the `Podfile` and `Podfile.lock`.
+3. If you have a Notification Service Extension or Live Activity widget, add the `https://github.com/OneSignal/OneSignal-XCFramework` package in Xcode with the rule **Up to Next Major Version** from `5.8.1`. The plugin pins an exact version in its `Package.swift`, and this range lets Xcode resolve to that pin, so plugin updates don't require changing it. Link `OneSignalExtension` to the extension target and `OneSignalFramework` to the widget target.
+4. Run `flutter build ios` (or `flutter run`). Flutter adds the plugin's Swift package to your Xcode project.
 
 #### Disabling OneSignal Location
 
@@ -44,7 +44,7 @@ env:
 
 With the location module disabled, calls to `OneSignal.Location` are ignored on Android and `OneSignal.Location.isShared()` returns `false`.
 
-##### CocoaPods: app extension targets
+##### CocoaPods (deprecated): app extension targets
 
 CocoaPods only builds `OneSignalXCFramework` once when **every** target in your
 Podfile resolves the same set of subspecs. If the sets differ, it creates one
