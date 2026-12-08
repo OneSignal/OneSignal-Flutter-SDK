@@ -64,7 +64,8 @@
     json[@"templateName"] = self.templateName;
   if (self.templateId)
     json[@"templateId"] = self.templateId;
-  if (self.badge)
+  json[@"hasBadge"] = @(self.hasBadge);
+  if (self.hasBadge)
     json[@"badge"] = @(self.badge);
   if (self.badgeIncrement)
     json[@"badgeIncrement"] = @(self.badgeIncrement);
@@ -90,6 +91,10 @@
     json[@"relevanceScore"] = self.relevanceScore;
   if (self.interruptionLevel)
     json[@"interruptionLevel"] = self.interruptionLevel;
+  if (self.threadId)
+    json[@"threadId"] = self.threadId;
+  if (self.collapseId)
+    json[@"collapseId"] = self.collapseId;
 
   return json;
 }

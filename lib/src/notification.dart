@@ -90,6 +90,15 @@ class OSNotification extends JSONStringRepresentable {
   /// or notification summaries
   String? interruptionLevel;
 
+  /// (iOS Only)
+  /// Groups notifications into threads in Notification Center
+  String? threadId;
+
+  /// (iOS Only)
+  /// Whether the payload sets a badge count. Tells a badge of 0
+  /// apart from no badge.
+  bool? hasBadge;
+
   /// (Android Only)
   /// Summary notifications grouped
   /// Notification payload will have the most recent notification received.
@@ -154,7 +163,6 @@ class OSNotification extends JSONStringRepresentable {
   /// the notification was sent from
   String? fromProjectNumber;
 
-  /// (Android Only)
   /// The collapse ID for the notification
   /// As opposed to groupKey (which causes stacking),
   /// the collapse ID will completely replace any
@@ -168,6 +176,14 @@ class OSNotification extends JSONStringRepresentable {
   /// means the notification will be delivered faster.
   /// Default = 10.
   int? priority;
+
+  /// (Android Only)
+  /// When the notification was sent, in seconds since the Unix epoch
+  int? sentTime;
+
+  /// (Android Only)
+  /// How long the notification is valid after it was sent, in seconds
+  int? ttl;
 
   /// (Android Only)
   /// Describes the background image layout of the
@@ -194,6 +210,9 @@ class OSNotification extends JSONStringRepresentable {
       this.relevanceScore = (json['relevanceScore'] as num?)?.toDouble();
     if (json.containsKey('interruptionLevel'))
       this.interruptionLevel = json['interruptionLevel'] as String?;
+    if (json.containsKey('threadId'))
+      this.threadId = json['threadId'] as String?;
+    if (json.containsKey('hasBadge')) this.hasBadge = json['hasBadge'] as bool?;
 
     // Android Specific Parameters
     if (json.containsKey("smallIcon"))
@@ -217,6 +236,8 @@ class OSNotification extends JSONStringRepresentable {
     if (json.containsKey("collapseId"))
       this.collapseId = json['collapseId'] as String?;
     if (json.containsKey("priority")) this.priority = json['priority'] as int?;
+    if (json.containsKey("sentTime")) this.sentTime = json['sentTime'] as int?;
+    if (json.containsKey("ttl")) this.ttl = json['ttl'] as int?;
     if (json.containsKey("androidNotificationId"))
       this.androidNotificationId = json['androidNotificationId'] as int?;
     if (json.containsKey('backgroundImageLayout')) {
@@ -295,6 +316,8 @@ class OSNotification extends JSONStringRepresentable {
       if (this.relevanceScore != null) 'relevanceScore': this.relevanceScore,
       if (this.interruptionLevel != null)
         'interruptionLevel': this.interruptionLevel,
+      if (this.threadId != null) 'threadId': this.threadId,
+      if (this.hasBadge != null) 'hasBadge': this.hasBadge,
       if (this.groupedNotifications != null)
         'groupedNotifications': this.groupedNotifications!
             .map((notification) => notification.mapRepresentation())
@@ -315,6 +338,8 @@ class OSNotification extends JSONStringRepresentable {
         'fromProjectNumber': this.fromProjectNumber,
       if (this.collapseId != null) 'collapseId': this.collapseId,
       if (this.priority != null) 'priority': this.priority,
+      if (this.sentTime != null) 'sentTime': this.sentTime,
+      if (this.ttl != null) 'ttl': this.ttl,
       if (this.backgroundImageLayout != null)
         'backgroundImageLayout': this.backgroundImageLayout!
             .mapRepresentation(),

@@ -62,6 +62,8 @@ class OneSignalSerializer {
             hash.put("fromProjectNumber", notification.getFromProjectNumber());
         if (notification.getCollapseId() != null) hash.put("collapseId", notification.getCollapseId());
         hash.put("priority", notification.getPriority());
+        hash.put("sentTime", notification.getSentTime());
+        hash.put("ttl", notification.getTtl());
         if (notification.getAdditionalData() != null
                 && notification.getAdditionalData().length() > 0)
             hash.put("additionalData", convertJSONObjectToHashMap(notification.getAdditionalData()));
