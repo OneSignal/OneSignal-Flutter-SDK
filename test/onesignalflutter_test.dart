@@ -34,6 +34,14 @@ void main() {
       },
     );
 
+    test('login after initialize with an empty appId reaches native', () async {
+      await OneSignal.initialize('');
+      await OneSignal.login('user-123');
+
+      expect(channelController.state.appId, equals(''));
+      expect(channelController.state.externalId, equals('user-123'));
+    });
+
     group('login', () {
       test('login invokes native method with externalId', () async {
         await OneSignal.login('user-123');
