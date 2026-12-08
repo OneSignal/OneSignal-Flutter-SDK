@@ -318,7 +318,7 @@ class OneSignalMockChannelController {
         return state.notificationPermission ?? false;
       case "OneSignal#permissionNative":
         return state.notificationPermissionNative ?? 1; // 1 = denied
-      case "OneSignal#canRequest":
+      case "OneSignal#canRequestPermission":
         return state.canRequestPermission ?? false;
       case "OneSignal#registerForProvisionalAuthorization":
         state.registerForProvisionalAuthorizationCalled = true;

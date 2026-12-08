@@ -28,6 +28,18 @@ final url = event.notification.launchURL;
 final buttons = event.notification.actionButtons;
 ```
 
+## `canRequest()` renamed to `canRequestPermission()`
+
+`OneSignal.Notifications.canRequest()` is now `canRequestPermission()`, matching the native SDKs and other wrappers.
+
+```dart
+// Before
+final canRequest = await OneSignal.Notifications.canRequest();
+
+// After
+final canRequest = await OneSignal.Notifications.canRequestPermission();
+```
+
 ## Click result and in-app message JSON keys
 
 The output of `jsonRepresentation()` and `mapRepresentation()` on `OSNotificationClickResult`, `OSInAppMessageClickResult` and `OSInAppMessage` now uses camelCase keys, matching the native SDKs and other wrappers. The Dart property names are unchanged.

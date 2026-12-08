@@ -84,16 +84,16 @@ void main() {
       });
     });
 
-    group('canRequest', () {
+    group('canRequestPermission', () {
       test('returns true when canRequestPermission is true', () async {
         channelController.state.canRequestPermission = true;
-        final result = await notifications.canRequest();
+        final result = await notifications.canRequestPermission();
         expect(result, true);
       });
 
       test('returns false when canRequestPermission is false', () async {
         channelController.state.canRequestPermission = false;
-        final result = await notifications.canRequest();
+        final result = await notifications.canRequestPermission();
         expect(result, false);
       });
     });

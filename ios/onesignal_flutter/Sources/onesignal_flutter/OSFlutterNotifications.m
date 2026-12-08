@@ -61,7 +61,7 @@
     result(@([OneSignal.Notifications permission]));
   else if ([@"OneSignal#permissionNative" isEqualToString:call.method])
     [self permissionNative:call withResult:result];
-  else if ([@"OneSignal#canRequest" isEqualToString:call.method])
+  else if ([@"OneSignal#canRequestPermission" isEqualToString:call.method])
     result(@([OneSignal.Notifications canRequestPermission]));
   else if ([@"OneSignal#clearAll" isEqualToString:call.method])
     [self clearAll:call withResult:result];
