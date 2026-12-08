@@ -191,7 +191,7 @@ class OSNotification extends JSONStringRepresentable {
     if (json.containsKey('attachments'))
       this.attachments = json['attachments'].cast<String, dynamic>();
     if (json.containsKey('relevanceScore'))
-      this.relevanceScore = json['relevanceScore'] as double?;
+      this.relevanceScore = (json['relevanceScore'] as num?)?.toDouble();
     if (json.containsKey('interruptionLevel'))
       this.interruptionLevel = json['interruptionLevel'] as String?;
 
