@@ -32,6 +32,9 @@ const iosOnlyJson = {
   'subtitle': 'iOS Subtitle',
   'relevanceScore': 0.75,
   'interruptionLevel': 'timeSensitive',
+  'threadId': 'thread-1',
+  'hasBadge': true,
+  'collapseId': 'ios_collapse_1',
   'attachments': {
     'image': 'https://example.com/image.png',
     'video': 'https://example.com/video.mp4',
@@ -51,6 +54,8 @@ const androidOnlyJson = {
   'fromProjectNumber': '123456789',
   'collapseId': 'collapse_1',
   'priority': 10,
+  'sentTime': 1765224000,
+  'ttl': 259200,
   'androidNotificationId': 1,
   'backgroundImageLayout': {
     'image': 'https://example.com/bg.png',
@@ -119,7 +124,31 @@ void main() {
       expect(notification.subtitle, 'iOS Subtitle');
       expect(notification.relevanceScore, 0.75);
       expect(notification.interruptionLevel, 'timeSensitive');
+      expect(notification.threadId, 'thread-1');
+      expect(notification.hasBadge, true);
+      expect(notification.collapseId, 'ios_collapse_1');
       expect(notification.attachments, isNotNull);
+    });
+
+    test('parses a badge of 0 with hasBadge', () {
+      final notification = OSNotification({
+        'notificationId': 'id',
+        'hasBadge': true,
+        'badge': 0,
+      });
+
+      expect(notification.hasBadge, true);
+      expect(notification.badge, 0);
+    });
+
+    test('jsonRepresentation includes iOS thread and badge fields', () {
+      final decoded =
+          jsonDecode(OSNotification(iosOnlyJson).jsonRepresentation())
+              as Map<String, dynamic>;
+
+      expect(decoded['threadId'], 'thread-1');
+      expect(decoded['hasBadge'], true);
+      expect(decoded['collapseId'], 'ios_collapse_1');
     });
 
     test('parses integer relevanceScore as double', () {
@@ -145,6 +174,8 @@ void main() {
       expect(notification.fromProjectNumber, '123456789');
       expect(notification.collapseId, 'collapse_1');
       expect(notification.priority, 10);
+      expect(notification.sentTime, 1765224000);
+      expect(notification.ttl, 259200);
       expect(notification.androidNotificationId, 1);
     });
 
@@ -252,6 +283,8 @@ void main() {
 
       expect(decoded['groupKey'], 'group_key_1');
       expect(decoded['androidNotificationId'], 1);
+      expect(decoded['sentTime'], 1765224000);
+      expect(decoded['ttl'], 259200);
       expect(grouped.single, {
         'notificationId': 'grouped-1',
         'title': 'Title 1',
