@@ -47,10 +47,23 @@ static NSDictionary *messageEventJson(OSInAppMessage *message) {
   return @{@"message" : messageJson(message)};
 }
 
+static NSString *urlTargetString(OSInAppMessageActionUrlType urlTarget) {
+  switch (urlTarget) {
+  case OSInAppMessageActionUrlTypeSafari:
+    return @"browser";
+  case OSInAppMessageActionUrlTypeWebview:
+    return @"webview";
+  case OSInAppMessageActionUrlTypeReplaceContent:
+    return @"replacement";
+  }
+  return nil;
+}
+
 static NSDictionary *clickEventJson(OSInAppMessageClickEvent *event) {
   NSMutableDictionary *result = [NSMutableDictionary new];
   result[@"actionId"] = event.result.actionId;
   result[@"url"] = event.result.url;
+  result[@"urlTarget"] = urlTargetString(event.result.urlTarget);
   result[@"closingMessage"] = @(event.result.closingMessage);
   return @{@"message" : messageJson(event.message), @"result" : result};
 }

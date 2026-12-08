@@ -7,6 +7,7 @@ const validMessageJson = {'messageId': 'test-message-id-123'};
 const validClickResultJson = {
   'actionId': 'action-123',
   'url': 'https://example.com',
+  'urlTarget': 'webview',
   'closingMessage': true,
 };
 
@@ -72,7 +73,26 @@ void main() {
 
       expect(result.actionId, 'action-123');
       expect(result.url, 'https://example.com');
+      expect(result.urlTarget, OSInAppMessageActionUrlType.webview);
       expect(result.closingMessage, true);
+    });
+
+    test('parses each urlTarget value', () {
+      for (final type in OSInAppMessageActionUrlType.values) {
+        final result = OSInAppMessageClickResult({
+          'urlTarget': type.name,
+          'closingMessage': false,
+        });
+        expect(result.urlTarget, type);
+      }
+    });
+
+    test('unknown urlTarget parses as null', () {
+      final result = OSInAppMessageClickResult({
+        'urlTarget': 'unknown',
+        'closingMessage': false,
+      });
+      expect(result.urlTarget, isNull);
     });
 
     test('creates from minimal JSON', () {
@@ -81,6 +101,7 @@ void main() {
 
       expect(result.actionId, isNull);
       expect(result.url, isNull);
+      expect(result.urlTarget, isNull);
       expect(result.closingMessage, false);
     });
 
@@ -90,6 +111,7 @@ void main() {
 
       expect(jsonString, contains('"actionId": "action-123"'));
       expect(jsonString, contains('"url": "https://example.com"'));
+      expect(jsonString, contains('"urlTarget": "webview"'));
       expect(jsonString, contains('"closingMessage": true'));
     });
 
@@ -100,6 +122,7 @@ void main() {
 
       expect(jsonString, contains('"actionId": null'));
       expect(jsonString, contains('"url": null'));
+      expect(jsonString, contains('"urlTarget": null'));
       expect(jsonString, contains('"closingMessage": false'));
     });
   });
