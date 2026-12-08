@@ -174,12 +174,25 @@
 }
 @end
 
+static NSString *urlTargetString(OSInAppMessageActionUrlType urlTarget) {
+  switch (urlTarget) {
+  case OSInAppMessageActionUrlTypeSafari:
+    return @"browser";
+  case OSInAppMessageActionUrlTypeWebview:
+    return @"webview";
+  case OSInAppMessageActionUrlTypeReplaceContent:
+    return @"replacement";
+  }
+  return nil;
+}
+
 @implementation OSInAppMessageClickResult (Flutter)
 - (NSDictionary *)toJson {
   NSMutableDictionary *json = [NSMutableDictionary new];
 
   json[@"action_id"] = self.actionId;
   json[@"url"] = self.url;
+  json[@"url_target"] = urlTargetString(self.urlTarget);
   json[@"closing_message"] = @(self.closingMessage);
 
   return json;

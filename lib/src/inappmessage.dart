@@ -33,22 +33,39 @@ class OSInAppMessageClickResult extends JSONStringRepresentable {
   // URL given to the IAM element defined in the dashboard
   String? url;
 
+  // Where the URL should be opened
+  OSInAppMessageActionUrlType? urlTarget;
+
   // Whether or not the click action should dismiss the IAM
   bool closingMessage = false;
 
   OSInAppMessageClickResult(Map<String, dynamic> json) {
     this.actionId = json["action_id"];
     this.url = json["url"];
+    this.urlTarget = OSInAppMessageActionUrlType.values
+        .asNameMap()[json["url_target"]];
     this.closingMessage = json["closing_message"] as bool;
   }
 
   Map<String, dynamic> mapRepresentation() => {
     'action_id': this.actionId,
     'url': this.url,
+    'url_target': this.urlTarget?.name,
     'closing_message': this.closingMessage,
   };
 
   String jsonRepresentation() => convertToJsonString(mapRepresentation());
+}
+
+enum OSInAppMessageActionUrlType {
+  /// Opens the URL in the device's browser
+  browser,
+
+  /// Opens the URL in an in-app webview
+  webview,
+
+  /// Replaces the in-app message content with the URL
+  replacement,
 }
 
 class OSInAppMessage extends JSONStringRepresentable {
