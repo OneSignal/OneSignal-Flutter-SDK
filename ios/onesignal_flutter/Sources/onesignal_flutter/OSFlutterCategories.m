@@ -64,8 +64,10 @@
     json[@"templateName"] = self.templateName;
   if (self.templateId)
     json[@"templateId"] = self.templateId;
-  json[@"hasBadge"] = @(self.hasBadge);
-  if (self.hasBadge)
+  // Native sets badge but not hasBadge when parsing minified payloads.
+  BOOL hasBadge = self.hasBadge || self.badge != 0;
+  json[@"hasBadge"] = @(hasBadge);
+  if (hasBadge)
     json[@"badge"] = @(self.badge);
   if (self.badgeIncrement)
     json[@"badgeIncrement"] = @(self.badgeIncrement);
