@@ -14,7 +14,7 @@ This demo shows the no-IAM configuration works in a small app:
 
 - push initialization and notification permission requests still work
 - the native in-app messages module is excluded from the build
-- `OneSignal.InAppMessages` calls complete without errors, and `arePaused()`
+- `OneSignal.InAppMessages` calls complete without errors, and `getPaused()`
   returns `true`
 
 ## Setup

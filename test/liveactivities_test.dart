@@ -26,11 +26,11 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
 
-    group('enterLiveActivity', () {
+    group('enter', () {
       test(
         'invokes OneSignal#enterLiveActivity with activityId and token',
         () async {
-          await liveActivities.enterLiveActivity(activityId, token);
+          await liveActivities.enter(activityId, token);
 
           expect(channelController.state.liveActivityEntered, true);
           expect(channelController.state.liveActivityId, activityId);
@@ -39,17 +39,17 @@ void main() {
       );
 
       test('rejects empty activityId or token', () async {
-        await liveActivities.enterLiveActivity('', token);
-        await liveActivities.enterLiveActivity(activityId, '');
+        await liveActivities.enter('', token);
+        await liveActivities.enter(activityId, '');
 
         expect(channelController.state.liveActivityEntered, isNull);
       });
     });
 
-    group('exitLiveActivity', () {
+    group('exit', () {
       test('invokes OneSignal#exitLiveActivity with activityId', () async {
         // ignore: deprecated_member_use_from_same_package
-        await liveActivities.exitLiveActivity(activityId);
+        await liveActivities.exit(activityId);
 
         expect(channelController.state.liveActivityExited, true);
         expect(channelController.state.liveActivityId, activityId);
@@ -57,7 +57,7 @@ void main() {
 
       test('rejects empty activityId', () async {
         // ignore: deprecated_member_use_from_same_package
-        await liveActivities.exitLiveActivity('');
+        await liveActivities.exit('');
 
         expect(channelController.state.liveActivityExited, isNull);
       });

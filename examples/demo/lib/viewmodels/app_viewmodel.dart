@@ -348,7 +348,7 @@ class AppViewModel extends ChangeNotifier {
   // Consent
   Future<void> setConsentRequired(bool value) async {
     _consentRequired = value;
-    OneSignal.consentRequired(value);
+    OneSignal.setConsentRequired(value);
     await _prefs.setConsentRequired(value);
     if (!value) {
       _privacyConsentGiven = false;
@@ -359,7 +359,7 @@ class AppViewModel extends ChangeNotifier {
 
   Future<void> setPrivacyConsent(bool value) async {
     _privacyConsentGiven = value;
-    OneSignal.consentGiven(value);
+    OneSignal.setConsentGiven(value);
     await _prefs.setPrivacyConsent(value);
     notifyListeners();
   }
@@ -419,7 +419,7 @@ class AppViewModel extends ChangeNotifier {
   // IAM
   Future<void> setIamPaused(bool paused) async {
     _iamPaused = paused;
-    OneSignal.InAppMessages.paused(paused);
+    OneSignal.InAppMessages.setPaused(paused);
     await _prefs.setIamPaused(paused);
     notifyListeners();
   }
@@ -478,7 +478,7 @@ class AppViewModel extends ChangeNotifier {
 
   // Tags
   void addTag(String key, String value) {
-    OneSignal.User.addTagWithKey(key, value);
+    OneSignal.User.addTag(key, value);
     _tagsList = _mergePairs(_tagsList, {key: value});
     notifyListeners();
     LogService.info('Tag added: $key');

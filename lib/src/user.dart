@@ -111,7 +111,7 @@ class OneSignalUser {
   /// Tags are [key] : [value] pairs used as building blocks for targeting
   /// specific users and/or personalizing messages. If the tag [key] already
   /// exists, it will be replaced with the [value] provided here.
-  Future<void> addTagWithKey(String key, dynamic value) async {
+  Future<void> addTag(String key, dynamic value) async {
     if (isMissing(key, 'addTag: key')) return;
     if (value == null) {
       logError('addTag: value is required');

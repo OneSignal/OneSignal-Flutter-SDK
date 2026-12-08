@@ -72,12 +72,12 @@ class OneSignalInAppMessages {
   }
 
   /// Toggles the showing of all in app messages
-  Future<void> paused(bool pause) async {
+  Future<void> setPaused(bool pause) async {
     return await _channel.invokeMethod("OneSignal#paused", pause);
   }
 
   /// Gets whether of not in app messages are paused
-  Future<bool> arePaused() async {
+  Future<bool> getPaused() async {
     return await _channel.invokeMethod("OneSignal#arePaused");
   }
 

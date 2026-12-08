@@ -98,31 +98,31 @@ void main() {
       });
     });
 
-    group('paused', () {
+    group('setPaused', () {
       test('invokes OneSignal#paused', () async {
-        await inAppMessages.paused(true);
+        await inAppMessages.setPaused(true);
 
         expect(channelController.state.inAppMessagesPaused, true);
 
-        await inAppMessages.paused(false);
+        await inAppMessages.setPaused(false);
 
         expect(channelController.state.inAppMessagesPaused, false);
       });
     });
 
-    group('arePaused', () {
+    group('getPaused', () {
       test(
         'invokes OneSignal#arePaused method and returns correct value',
         () async {
-          await inAppMessages.paused(true);
-          final result = await inAppMessages.arePaused();
+          await inAppMessages.setPaused(true);
+          final result = await inAppMessages.getPaused();
 
           expect(result, true);
         },
       );
 
       test('returns false when not paused', () async {
-        final result = await inAppMessages.arePaused();
+        final result = await inAppMessages.getPaused();
 
         expect(result, false);
       });

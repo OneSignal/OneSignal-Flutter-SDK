@@ -112,8 +112,8 @@ Use **Provider** for dependency injection and **ChangeNotifier** for reactive st
 In `main.dart`, restore SDK state from `SharedPreferences` cache BEFORE `initialize`:
 ```dart
 OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
-OneSignal.consentRequired(prefs.consentRequired);
-OneSignal.consentGiven(prefs.privacyConsent);
+OneSignal.setConsentRequired(prefs.consentRequired);
+OneSignal.setConsentGiven(prefs.privacyConsent);
 await OneSignal.initialize(appId);
 ```
 
@@ -125,7 +125,7 @@ OneSignal.LiveActivities.setupDefault(
     enablePushToUpdate: true,
   ),
 );
-OneSignal.InAppMessages.paused(prefs.iamPaused);
+OneSignal.InAppMessages.setPaused(prefs.iamPaused);
 OneSignal.Location.setShared(prefs.locationShared);
 ```
 

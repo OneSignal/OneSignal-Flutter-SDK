@@ -151,9 +151,9 @@ class _NoIamDemoScreenState extends State<NoIamDemoScreen> {
       await OneSignal.InAppMessages.addTrigger('demo', 'no-iam');
       await OneSignal.InAppMessages.removeTrigger('demo');
       await OneSignal.InAppMessages.clearTriggers();
-      await OneSignal.InAppMessages.paused(false);
-      final paused = await OneSignal.InAppMessages.arePaused();
-      _showMessage('In-app message calls completed. arePaused: $paused');
+      await OneSignal.InAppMessages.setPaused(false);
+      final paused = await OneSignal.InAppMessages.getPaused();
+      _showMessage('In-app message calls completed. getPaused: $paused');
     } catch (error) {
       _showMessage('In-app message calls failed: $error');
     }
@@ -326,7 +326,7 @@ class _NoIamDemoScreenState extends State<NoIamDemoScreen> {
                   'permission only when you tap the button above. Native build '
                   'flags exclude the in-app messages module. The test calls the '
                   'trigger and pause APIs, which should complete without errors '
-                  'and report arePaused as true. Check Android Logcat or Xcode '
+                  'and report getPaused as true. Check Android Logcat or Xcode '
                   'logs for native diagnostics.',
                   style: TextStyle(color: Color(0xFF616161), fontSize: 16),
                 ),

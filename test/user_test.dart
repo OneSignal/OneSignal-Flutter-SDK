@@ -174,8 +174,8 @@ void main() {
       expect(controller.state.removedAliases, ['customId', 'userId']);
     });
 
-    test('addTagWithKey invokes native method with tag', () async {
-      await user.addTagWithKey('level', 10);
+    test('addTag invokes native method with tag', () async {
+      await user.addTag('level', 10);
 
       expect(controller.state.tags, {'level': '10'});
     });

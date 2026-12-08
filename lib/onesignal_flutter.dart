@@ -98,17 +98,17 @@ class OneSignal {
   /// Sets the whether or not privacy consent has been [granted]
   ///
   /// This field is only relevant when the application has
-  /// opted into data privacy protections. See [consentRequired].
-  static Future<void> consentGiven(bool granted) async {
+  /// opted into data privacy protections. See [setConsentRequired].
+  static Future<void> setConsentGiven(bool granted) async {
     return await _channel.invokeMethod("OneSignal#consentGiven", {
       'granted': granted,
     });
   }
 
   /// Allows you to completely disable the SDK until your app calls the
-  /// OneSignal.consentGiven(true) function. This is useful if you want
+  /// OneSignal.setConsentGiven(true) function. This is useful if you want
   /// to show a Terms and Conditions or privacy popup for GDPR.
-  static Future<void> consentRequired(bool require) async {
+  static Future<void> setConsentRequired(bool require) async {
     return await _channel.invokeMethod("OneSignal#consentRequired", {
       'required': require,
     });

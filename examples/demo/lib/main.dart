@@ -39,8 +39,8 @@ Future<void> main() async {
 
   // Initialize OneSignal SDK
   OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
-  OneSignal.consentRequired(prefs.consentRequired);
-  OneSignal.consentGiven(prefs.privacyConsent);
+  OneSignal.setConsentRequired(prefs.consentRequired);
+  OneSignal.setConsentGiven(prefs.privacyConsent);
   await OneSignal.initialize(appId);
 
   OneSignal.LiveActivities.setupDefault(
@@ -51,7 +51,7 @@ Future<void> main() async {
   );
 
   // Restore cached SDK states after init fully completes
-  OneSignal.InAppMessages.paused(prefs.iamPaused);
+  OneSignal.InAppMessages.setPaused(prefs.iamPaused);
   OneSignal.Location.setShared(prefs.locationShared);
 
   // Register IAM listeners

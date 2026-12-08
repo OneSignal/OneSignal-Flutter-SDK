@@ -76,20 +76,20 @@ void main() {
 
     group('consentGiven', () {
       test('consentGiven sets consent given to a boolean value', () async {
-        await OneSignal.consentGiven(true);
+        await OneSignal.setConsentGiven(true);
         expect(channelController.state.consentGiven, isTrue);
 
-        await OneSignal.consentGiven(false);
+        await OneSignal.setConsentGiven(false);
         expect(channelController.state.consentGiven, isFalse);
       });
     });
 
     group('consentRequired', () {
       test('consentRequired sets requirement to a boolean value', () async {
-        await OneSignal.consentRequired(true);
+        await OneSignal.setConsentRequired(true);
         expect(channelController.state.requiresPrivacyConsent, isTrue);
 
-        await OneSignal.consentRequired(false);
+        await OneSignal.setConsentRequired(false);
         expect(channelController.state.requiresPrivacyConsent, isFalse);
       });
     });
@@ -139,7 +139,7 @@ void main() {
 
   group('user strings', () {
     test('addTag rejects an empty key', () async {
-      await OneSignal.User.addTagWithKey('', 'premium');
+      await OneSignal.User.addTag('', 'premium');
 
       expect(channelController.state.tags, isNull);
     });

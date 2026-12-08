@@ -28,16 +28,31 @@ final url = event.notification.launchURL;
 final buttons = event.notification.actionButtons;
 ```
 
-## `canRequest()` renamed to `canRequestPermission()`
+## Method renames
 
-`OneSignal.Notifications.canRequest()` is now `canRequestPermission()`, matching the native SDKs and other wrappers.
+These methods were renamed to match the native SDKs and other wrappers:
+
+| Before                                          | After                                        |
+| ----------------------------------------------- | -------------------------------------------- |
+| `OneSignal.consentRequired(bool)`               | `OneSignal.setConsentRequired(bool)`         |
+| `OneSignal.consentGiven(bool)`                  | `OneSignal.setConsentGiven(bool)`            |
+| `OneSignal.User.addTagWithKey(key, value)`      | `OneSignal.User.addTag(key, value)`          |
+| `OneSignal.Notifications.canRequest()`          | `OneSignal.Notifications.canRequestPermission()` |
+| `OneSignal.InAppMessages.paused(bool)`          | `OneSignal.InAppMessages.setPaused(bool)`    |
+| `OneSignal.InAppMessages.arePaused()`           | `OneSignal.InAppMessages.getPaused()`        |
+| `OneSignal.LiveActivities.enterLiveActivity(id, token)` | `OneSignal.LiveActivities.enter(id, token)` |
+| `OneSignal.LiveActivities.exitLiveActivity(id)` | `OneSignal.LiveActivities.exit(id)`          |
 
 ```dart
 // Before
-final canRequest = await OneSignal.Notifications.canRequest();
+OneSignal.consentRequired(true);
+OneSignal.User.addTagWithKey('level', '10');
+final paused = await OneSignal.InAppMessages.arePaused();
 
 // After
-final canRequest = await OneSignal.Notifications.canRequestPermission();
+OneSignal.setConsentRequired(true);
+OneSignal.User.addTag('level', '10');
+final paused = await OneSignal.InAppMessages.getPaused();
 ```
 
 ## Click result and in-app message JSON keys

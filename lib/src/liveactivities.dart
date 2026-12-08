@@ -10,9 +10,9 @@ class OneSignalLiveActivities {
   /// [token] is the ActivityKit's update token that will be used to update the live activity.
   ///
   /// Only applies to iOS.
-  Future<void> enterLiveActivity(String activityId, String token) async {
-    if (isMissing(activityId, 'enterLiveActivity: activityId') ||
-        isMissing(token, 'enterLiveActivity: token')) {
+  Future<void> enter(String activityId, String token) async {
+    if (isMissing(activityId, 'enter: activityId') ||
+        isMissing(token, 'enter: token')) {
       return;
     }
     if (defaultTargetPlatform == TargetPlatform.iOS) {
@@ -27,8 +27,8 @@ class OneSignalLiveActivities {
   ///
   /// Only applies to iOS.
   @Deprecated('Currently unsupported, avoid using this method.')
-  Future<void> exitLiveActivity(String activityId) async {
-    if (isMissing(activityId, 'exitLiveActivity: activityId')) return;
+  Future<void> exit(String activityId) async {
+    if (isMissing(activityId, 'exit: activityId')) return;
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       return await _channel.invokeMethod("OneSignal#exitLiveActivity", {
         'activityId': activityId,
