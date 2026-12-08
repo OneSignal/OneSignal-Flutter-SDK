@@ -30,12 +30,12 @@ Swift Package Manager is on by default in Flutter 3.44 and newer. To migrate an 
 
 If your app does not use `OneSignal.Location`, you can exclude the native OneSignal location module from iOS and Android builds.
 
-For Swift Package Manager, CocoaPods, and Android Gradle builds, set
+For Swift Package Manager and Android Gradle builds, set
 `ONESIGNAL_DISABLE_LOCATION=true` in the environment before resolving or
 building. The value is case-insensitive, and `1` is also accepted.
 
 In GitHub Actions, you can set it once at the job or step level so Swift Package
-Manager, CocoaPods, and Gradle builds inherit it:
+Manager and Gradle builds inherit it:
 
 ```yaml
 env:
@@ -43,34 +43,6 @@ env:
 ```
 
 With the location module disabled, calls to `OneSignal.Location` are ignored on Android and `OneSignal.Location.isShared()` returns `false`.
-
-##### CocoaPods (deprecated): app extension targets
-
-CocoaPods only builds `OneSignalXCFramework` once when **every** target in your
-Podfile resolves the same set of subspecs. If the sets differ, it creates one
-pod variant per set, and each variant tries to write the same extracted
-framework, which fails the build with:
-
-```
-error: Multiple commands produce '.../XCFrameworkIntermediates/OneSignalXCFramework/OneSignalCore/OneSignalCore.framework'
-```
-
-With location disabled the plugin resolves `OneSignalXCFramework/OneSignal` and
-`OneSignalXCFramework/OneSignalInAppMessages`, so every Notification Service
-Extension or Widget Extension target must declare those same two subspecs:
-
-```ruby
-target 'OneSignalNotificationServiceExtension' do
-  use_frameworks!
-  pod 'OneSignalXCFramework/OneSignal', '>= 5.0.0', '< 6.0'
-  pod 'OneSignalXCFramework/OneSignalInAppMessages', '>= 5.0.0', '< 6.0'
-end
-```
-
-Without the environment variable set, the plugin resolves the umbrella pod, so
-extension targets should declare `pod 'OneSignalXCFramework'` instead. Either
-way the rule is the same: the app target and every extension target must request
-an identical subspec set.
 
 ##### Applying the change (clearing cached packages)
 
@@ -97,15 +69,6 @@ ONESIGNAL_DISABLE_LOCATION=true flutter build ios
 In Xcode, you can instead use **File → Packages → Reset Package Caches** (with
 the variable exported), then build.
 
-CocoaPods:
-
-```sh
-cd ios
-pod deintegrate
-rm -rf Pods Podfile.lock
-ONESIGNAL_DISABLE_LOCATION=true pod install
-```
-
 Android Gradle (Gradle re-reads the variable on each configuration, so a clean
 build is usually enough):
 
@@ -113,7 +76,7 @@ build is usually enough):
 ONESIGNAL_DISABLE_LOCATION=true flutter build apk
 ```
 
-On CI, key any DerivedData / SwiftPM / CocoaPods / Gradle caches on the value of
+On CI, key any DerivedData / SwiftPM / Gradle caches on the value of
 `ONESIGNAL_DISABLE_LOCATION` (or skip restoring them for no-location builds) so a
 restored cache does not resurrect the location module.
 
