@@ -23,10 +23,8 @@ class OneSignalLiveActivities {
     }
   }
 
-  /// Indicate this device has exited a live activity, identified within OneSignal by the [activityId].
-  ///
-  /// Stops OneSignal updates for the activity on this device. Does not end or
-  /// dismiss the activity.
+  /// Stop OneSignal updates on this device for the live activity identified by
+  /// [activityId]. Does not end or dismiss the activity.
   ///
   /// Only applies to iOS.
   Future<void> exitLiveActivity(String activityId) async {
