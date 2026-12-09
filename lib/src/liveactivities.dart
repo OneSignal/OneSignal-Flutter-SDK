@@ -23,10 +23,10 @@ class OneSignalLiveActivities {
     }
   }
 
-  /// Indicate this device has exited a live activity, identified within OneSignal by the [activityId].
+  /// Stop OneSignal updates on this device for the live activity identified by
+  /// [activityId]. Does not end or dismiss the activity.
   ///
   /// Only applies to iOS.
-  @Deprecated('Currently unsupported, avoid using this method.')
   Future<void> exitLiveActivity(String activityId) async {
     if (isMissing(activityId, 'exitLiveActivity: activityId')) return;
     if (defaultTargetPlatform == TargetPlatform.iOS) {
