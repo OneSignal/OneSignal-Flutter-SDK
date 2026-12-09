@@ -45,9 +45,9 @@ class OneSignal {
 
   /// The initializer for OneSignal, taking the [appId] from the OneSignal console.
   ///
-  /// An empty [appId] goes to native. Android then uses the app ID cached by an
-  /// earlier launch. iOS rejects it and does not use the cached ID.
-  static Future<void> initialize(String appId) async {
+  /// A null or empty [appId] goes to native. Android then uses the app ID
+  /// cached by an earlier launch. iOS rejects it and does not use the cached ID.
+  static Future<void> initialize(String? appId) async {
     await _channel.invokeMethod('OneSignal#initialize', {'appId': appId});
     await Future.wait([
       InAppMessages.lifecycleInit(),
@@ -60,8 +60,8 @@ class OneSignal {
   /// Login to OneSignal under the user identified by the [externalId] provided,
   /// switching the user context to that specific user.
   ///
-  /// An empty [externalId] goes to native, which logs it and ignores it.
-  static Future<void> login(String externalId) async {
+  /// A null or empty [externalId] goes to native, which logs it and ignores it.
+  static Future<void> login(String? externalId) async {
     return await _channel.invokeMethod('OneSignal#login', {
       'externalId': externalId,
     });
