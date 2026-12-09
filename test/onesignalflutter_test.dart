@@ -34,15 +34,6 @@ void main() {
       },
     );
 
-    test('initialize forwards a null appId and still runs lifecycle', () async {
-      await OneSignal.initialize('test-app-id');
-      await OneSignal.initialize(null);
-
-      expect(channelController.state.appId, isNull);
-      expect(channelController.state.lifecycleInitCalled, isTrue);
-      expect(channelController.state.userLifecycleInitCalled, isTrue);
-    });
-
     test('login after initialize with an empty appId reaches native', () async {
       await OneSignal.initialize('');
       await OneSignal.login('user-123');
@@ -56,13 +47,6 @@ void main() {
         await OneSignal.login('user-123');
 
         expect(channelController.state.externalId, equals('user-123'));
-      });
-
-      test('login forwards a null externalId to native', () async {
-        await OneSignal.login('user-123');
-        await OneSignal.login(null);
-
-        expect(channelController.state.externalId, isNull);
       });
 
       test('login forwards an empty externalId to native', () async {

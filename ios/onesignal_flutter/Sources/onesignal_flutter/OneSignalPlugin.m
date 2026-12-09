@@ -93,16 +93,14 @@
 #pragma mark Init
 
 - (void)initialize:(FlutterMethodCall *)call withResult:(FlutterResult)result {
-  id appId = call.arguments[@"appId"];
-  [OneSignal initialize:[appId isKindOfClass:[NSString class]] ? appId : nil withLaunchOptions:nil];
+  [OneSignal initialize:call.arguments[@"appId"] withLaunchOptions:nil];
   result(nil);
 }
 
 #pragma mark Login Logout
 
 - (void)login:(FlutterMethodCall *)call withResult:(FlutterResult)result {
-  id externalId = call.arguments[@"externalId"];
-  [OneSignal login:[externalId isKindOfClass:[NSString class]] ? externalId : nil];
+  [OneSignal login:call.arguments[@"externalId"]];
   result(nil);
 }
 
