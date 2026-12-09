@@ -64,27 +64,16 @@
   NSString *activityId = call.arguments[@"activityId"];
   NSString *token = call.arguments[@"token"];
 
-  [OneSignal.LiveActivities enter:activityId
-      withToken:token
-      withSuccess:^(NSDictionary *results) {
-        result(results);
-      }
-      withFailure:^(NSError *error) {
-        result(error.flutterError);
-      }];
+  [OneSignal.LiveActivities enter:activityId withToken:token];
+  result(@{});
 }
 
 - (void)exitLiveActivity:(FlutterMethodCall *)call
               withResult:(FlutterResult)result {
   NSString *activityId = call.arguments[@"activityId"];
 
-  [OneSignal.LiveActivities exit:activityId
-      withSuccess:^(NSDictionary *results) {
-        result(results);
-      }
-      withFailure:^(NSError *error) {
-        result(error.flutterError);
-      }];
+  [OneSignal.LiveActivities exit:activityId];
+  result(@{});
 }
 
 - (void)setPushToStartToken:(FlutterMethodCall *)call
