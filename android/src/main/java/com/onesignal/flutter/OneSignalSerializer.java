@@ -129,7 +129,9 @@ class OneSignalSerializer {
 
         hash.put("action_id", result.getActionId());
         hash.put("url", result.getUrl());
-        hash.put("url_target", result.getUrlTarget() != null ? result.getUrlTarget().toString() : null);
+        hash.put(
+                "url_target",
+                result.getUrlTarget() != null ? result.getUrlTarget().toString() : null);
         hash.put("closing_message", result.getClosingMessage());
 
         return hash;
