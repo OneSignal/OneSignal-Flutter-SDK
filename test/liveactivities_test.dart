@@ -48,7 +48,6 @@ void main() {
 
     group('exitLiveActivity', () {
       test('invokes OneSignal#exitLiveActivity with activityId', () async {
-        // ignore: deprecated_member_use_from_same_package
         await liveActivities.exitLiveActivity(activityId);
 
         expect(channelController.state.liveActivityExited, true);
@@ -56,7 +55,6 @@ void main() {
       });
 
       test('rejects empty activityId', () async {
-        // ignore: deprecated_member_use_from_same_package
         await liveActivities.exitLiveActivity('');
 
         expect(channelController.state.liveActivityExited, isNull);
