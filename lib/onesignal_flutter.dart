@@ -9,7 +9,6 @@ import 'package:onesignal_flutter/src/location.dart';
 import 'package:onesignal_flutter/src/notifications.dart';
 import 'package:onesignal_flutter/src/session.dart';
 import 'package:onesignal_flutter/src/user.dart';
-import 'package:onesignal_flutter/src/utils.dart';
 
 export 'src/defines.dart';
 export 'src/inappmessage.dart';
@@ -44,12 +43,11 @@ class OneSignal {
   // private channels used to bridge to ObjC/Java
   static MethodChannel _channel = const MethodChannel('OneSignal');
 
-  /// The initializer for OneSignal.
+  /// The initializer for OneSignal, taking the [appId] from the OneSignal console.
   ///
-  /// The initializer accepts an [appId] which the developer can get
-  /// from the OneSignal consoleas well as a dictonary of [launchOptions]
+  /// An empty [appId] goes to native. Android then uses the app ID cached by an
+  /// earlier launch. iOS rejects it and does not use the cached ID.
   static Future<void> initialize(String appId) async {
-    if (isMissing(appId, 'initialize: appId')) return;
     await _channel.invokeMethod('OneSignal#initialize', {'appId': appId});
     await Future.wait([
       InAppMessages.lifecycleInit(),
@@ -59,12 +57,11 @@ class OneSignal {
     ]);
   }
 
-  /// Login to OneSignal under the user identified by the [externalId] provided.
+  /// Login to OneSignal under the user identified by the [externalId] provided,
+  /// switching the user context to that specific user.
   ///
-  /// The act of logging a user into the OneSignal SDK will switch the
-  /// user context to that specific user.
+  /// An empty [externalId] goes to native, which logs it and ignores it.
   static Future<void> login(String externalId) async {
-    if (isMissing(externalId, 'login: externalId')) return;
     return await _channel.invokeMethod('OneSignal#login', {
       'externalId': externalId,
     });
