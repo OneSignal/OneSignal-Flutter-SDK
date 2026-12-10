@@ -1,8 +1,10 @@
-# <a href="https://onesignal.com"><img src="https://raw.githubusercontent.com/OneSignal/sdk-shared/main/assets/onesignal_logo_icon.png" alt="OneSignal" height="32" align="absmiddle"></a> OneSignal Flutter SDK
+<p align="center">
+  <a href="https://onesignal.com"><img src="https://raw.githubusercontent.com/OneSignal/sdk-shared/main/assets/onesignal_logo_icon.png" alt="OneSignal" width="80"></a>
+</p>
 
-[![pub package](https://img.shields.io/pub/v/onesignal_flutter.svg)](https://pub.dev/packages/onesignal_flutter)
+<h1 align="center">OneSignal Flutter SDK</h1>
 
-The [Flutter](https://flutter.dev/) plugin for [OneSignal](https://onesignal.com/), providing push notifications, in-app messaging, live activities, and more.
+<p align="center">The <a href="https://flutter.dev/">Flutter</a> plugin for <a href="https://onesignal.com/">OneSignal</a>: push notifications, in-app messaging, live activities, and more.</p>
 
 ## Install
 
