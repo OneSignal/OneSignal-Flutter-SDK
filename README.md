@@ -1,4 +1,4 @@
-# <a href="https://onesignal.com"><img src="https://raw.githubusercontent.com/OneSignal/sdk-shared/main/assets/onesignal_logo_icon.png" alt="OneSignal" height="32" align="absmiddle"></a> OneSignal-Flutter-SDK
+# <a href="https://onesignal.com"><img src="https://raw.githubusercontent.com/OneSignal/sdk-shared/main/assets/onesignal_logo_icon.png" alt="OneSignal" height="32" align="absmiddle"></a> OneSignal Flutter SDK
 
 [![pub package](https://img.shields.io/pub/v/onesignal_flutter.svg)](https://pub.dev/packages/onesignal_flutter)
 
