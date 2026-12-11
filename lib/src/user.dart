@@ -296,7 +296,12 @@ class OneSignalUser {
   bool _onUserJwtInvalidated(OSUserJwtInvalidatedEvent event) {
     if (_jwtInvalidatedListeners.isEmpty) return false;
     for (var listener in List.of(_jwtInvalidatedListeners)) {
-      listener(event);
+      // A throw here would skip later listeners and make Android hold and resend the event.
+      try {
+        listener(event);
+      } catch (e) {
+        logError('JWT invalidated listener threw: $e');
+      }
     }
     return true;
   }

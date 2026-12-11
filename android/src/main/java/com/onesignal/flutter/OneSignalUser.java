@@ -33,6 +33,8 @@ public class OneSignalUser extends FlutterMessengerResponder
     // Held here, outside Dart, so events survive a hot restart until Dart adds a listener.
     private final LinkedHashSet<String> pendingJwtInvalidated = new LinkedHashSet<>();
     private boolean jwtInvalidatedListenerRegistered;
+    // A send to a detached engine is dropped without calling back, so the reply could never hold it.
+    private volatile boolean engineDetached;
 
     private OneSignalUser() {}
 
@@ -43,6 +45,13 @@ public class OneSignalUser extends FlutterMessengerResponder
 
     void onAttachedToActivity(BinaryMessenger activityMessenger) {
         rebindChannelToEngine(activityMessenger, "OneSignal#user", this);
+        engineDetached = false;
+    }
+
+    void onDetachedFromEngine(BinaryMessenger detachingMessenger) {
+        // A background engine detaching leaves the bound UI engine live.
+        if (detachingMessenger != null && detachingMessenger != this.messenger) return;
+        engineDetached = true;
     }
 
     @Override
@@ -242,6 +251,10 @@ public class OneSignalUser extends FlutterMessengerResponder
 
     // Dart replies true only if a listener heard it; anything else holds the event for the next one.
     private void sendJwtInvalidated(final String externalId) {
+        if (engineDetached) {
+            hold(externalId);
+            return;
+        }
         HashMap<String, Object> hash = new HashMap<>();
         hash.put("externalId", externalId);
         invokeMethodOnUiThread("OneSignal#onUserJwtInvalidated", hash, new MethodChannel.Result() {

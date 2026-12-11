@@ -409,6 +409,17 @@ void main() {
       expect(second, ['user-1']);
     });
 
+    test('a throwing listener does not block others or the reply', () async {
+      final second = <String>[];
+      user.addJwtInvalidatedListener((e) => throw StateError('boom'));
+      user.addJwtInvalidatedListener((e) => second.add(e.externalId));
+
+      final delivered = await controller.simulateUserJwtInvalidated('user-1');
+
+      expect(delivered, isTrue);
+      expect(second, ['user-1']);
+    });
+
     test('replies false with no listener so native holds the event', () async {
       void listener(OSUserJwtInvalidatedEvent e) {}
       user.addJwtInvalidatedListener(listener);

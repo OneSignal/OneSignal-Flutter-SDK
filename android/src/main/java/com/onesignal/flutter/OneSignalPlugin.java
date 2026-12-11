@@ -48,6 +48,7 @@ public class OneSignalPlugin extends FlutterMessengerResponder
         // #1138: pass the detaching engine's messenger so a background (FlutterFire)
         // engine detaching doesn't tear down the listener bound to the UI engine.
         OneSignalNotifications.getSharedInstance().onDetachedFromEngine(binding.getBinaryMessenger());
+        OneSignalUser.getSharedInstance().onDetachedFromEngine(binding.getBinaryMessenger());
     }
 
     @Override
