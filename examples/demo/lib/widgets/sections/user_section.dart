@@ -121,20 +121,48 @@ class UserSection extends StatelessWidget {
                 label: vm.isLoggedIn ? 'Switch User' : 'Login User',
                 semanticsLabel: 'login_user_button',
                 onPressed: () async {
-                  final result = await showDialog<String>(
+                  final result = await showDialog<UserJwtInput>(
                     context: context,
-                    builder: (_) => const SingleInputDialog(
+                    builder: (_) => const UserJwtDialog(
                       title: 'Login User',
-                      fieldLabel: 'External User Id',
                       confirmLabel: 'Login',
-                      semanticsLabel: 'login_user_id_input',
+                      tokenLabel: 'JWT Token (optional)',
+                      tokenRequired: false,
+                      externalIdSemanticsLabel: 'login_user_id_input',
+                      tokenSemanticsLabel: 'login_user_jwt_input',
+                      confirmSemanticsLabel: 'singleinput_confirm_button',
                     ),
                   );
                   if (result != null && context.mounted) {
-                    await vm.loginUser(result);
+                    await vm.loginUser(result.externalId, result.token);
                   }
                 },
               ),
+              if (vm.isLoggedIn)
+                SecondaryButton(
+                  label: 'Update User JWT',
+                  semanticsLabel: 'update_user_jwt_button',
+                  onPressed: () async {
+                    final result = await showDialog<UserJwtInput>(
+                      context: context,
+                      builder: (_) => UserJwtDialog(
+                        title: 'Update User JWT',
+                        confirmLabel: 'Update',
+                        tokenLabel: 'JWT Token',
+                        tokenRequired: true,
+                        initialExternalId: vm.externalUserId,
+                        externalIdSemanticsLabel:
+                            'update_jwt_external_id_input',
+                        tokenSemanticsLabel: 'update_jwt_token_input',
+                        confirmSemanticsLabel: 'update_jwt_confirm_button',
+                      ),
+                    );
+                    final token = result?.token;
+                    if (result != null && token != null && context.mounted) {
+                      await vm.updateUserJwt(result.externalId, token);
+                    }
+                  },
+                ),
               if (vm.isLoggedIn)
                 SecondaryButton(
                   label: 'Logout User',

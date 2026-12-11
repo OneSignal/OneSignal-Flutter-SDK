@@ -4,6 +4,7 @@ import 'package:onesignal_flutter/onesignal_flutter.dart';
 import '../config.dart';
 import '../models/in_app_message_type.dart';
 import '../models/notification_type.dart';
+import '../models/user_data.dart';
 import '../services/log_service.dart';
 import '../services/onesignal_api_service.dart';
 import '../services/preferences_service.dart';
@@ -166,7 +167,7 @@ class AppViewModel extends ChangeNotifier {
     _language = _prefs.language;
 
     if (_externalUserId != null) {
-      OneSignal.login(_externalUserId!);
+      OneSignal.login(_externalUserId!, _prefs.jwt);
     }
 
     _pushSubscriptionId = OneSignal.User.pushSubscription.id;
@@ -214,6 +215,14 @@ class AppViewModel extends ChangeNotifier {
       notifyListeners();
     });
 
+    // The tester recovers with Update User JWT. Native has already dropped the
+    // token, so drop the cached copy too; otherwise the next launch's login
+    // sends it again.
+    OneSignal.User.addJwtInvalidatedListener((event) {
+      LogService.show('JWT invalidated: ${event.externalId}');
+      if (event.externalId == _prefs.externalUserId) _prefs.setJwt(null);
+    });
+
     OneSignal.User.addObserver((state) {
       final nextOnesignalId = state.current.onesignalId;
       LogService.show(
@@ -250,10 +259,22 @@ class AppViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final onesignalId = await OneSignal.User.getOnesignalId();
-      if (onesignalId == null) return;
-
-      final userData = await _apiService.fetchUser(onesignalId);
+      // Identity Verification apps reject unauthenticated lookups, and a
+      // logged-in user there always has a JWT, so a cached token selects the
+      // signed lookup.
+      final cachedExternalId = _prefs.externalUserId;
+      final jwt = cachedExternalId != null ? _prefs.jwt : null;
+      final UserData? userData;
+      if (cachedExternalId != null && jwt != null) {
+        userData = await _apiService.fetchUser(
+          externalId: cachedExternalId,
+          jwt: jwt,
+        );
+      } else {
+        final onesignalId = await OneSignal.User.getOnesignalId();
+        if (onesignalId == null) return;
+        userData = await _apiService.fetchUser(onesignalId: onesignalId);
+      }
       if (userData == null) return;
 
       if (_fetchSequence != requestId) return;
@@ -278,7 +299,17 @@ class AppViewModel extends ChangeNotifier {
   }
 
   // Login / Logout
-  Future<void> loginUser(String externalUserId) async {
+  Future<void> loginUser(String externalUserId, [String? jwt]) async {
+    if (externalUserId == _prefs.externalUserId) {
+      // Same user: native emits no user change and keeps its token when none
+      // is passed.
+      await OneSignal.login(externalUserId, jwt);
+      if (jwt != null) await _prefs.setJwt(jwt);
+      LogService.info('Logged in as: $externalUserId');
+      await fetchUserDataFromApi();
+      return;
+    }
+
     _aliasesList = [];
     _emailsList = [];
     _smsNumbersList = [];
@@ -289,8 +320,9 @@ class AppViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await OneSignal.login(externalUserId);
+      await OneSignal.login(externalUserId, jwt);
       await _prefs.setExternalUserId(externalUserId);
+      await _prefs.setJwt(jwt);
       await _resetLanguagePicker();
       LogService.info('Logged in as: $externalUserId');
       // The User observer runs fetchUserDataFromApi once the new onesignalId
@@ -314,11 +346,21 @@ class AppViewModel extends ChangeNotifier {
     try {
       await OneSignal.logout();
       await _prefs.setExternalUserId(null);
+      await _prefs.setJwt(null);
       await _resetLanguagePicker();
       LogService.info('Logged out');
     } catch (e) {
       LogService.error('Logout error: $e');
     }
+  }
+
+  Future<void> updateUserJwt(String externalUserId, String token) async {
+    await OneSignal.updateUserJwt(externalUserId, token);
+    LogService.info('Updated JWT for: $externalUserId');
+    // Only one token is cached, and it belongs to the logged-in user.
+    if (externalUserId != _prefs.externalUserId) return;
+    await _prefs.setJwt(token);
+    await fetchUserDataFromApi();
   }
 
   // Language
