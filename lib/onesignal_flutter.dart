@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:onesignal_flutter/src/debug.dart';
 import 'package:onesignal_flutter/src/inappmessages.dart';
-import 'package:onesignal_flutter/src/jwt_invalidated.dart';
 import 'package:onesignal_flutter/src/liveactivities.dart';
 import 'package:onesignal_flutter/src/location.dart';
 import 'package:onesignal_flutter/src/notifications.dart';
@@ -67,7 +66,6 @@ class OneSignal {
   /// An empty [externalId] goes to native, which logs it and ignores it.
   static Future<void> login(String externalId, [String? jwt]) async {
     final token = jwt == null || jwt.isEmpty ? null : jwt;
-    if (token != null) JwtInvalidatedListeners.clearPending(externalId);
     return await _channel.invokeMethod('OneSignal#login', {
       'externalId': externalId,
       'jwt': token,
@@ -89,7 +87,6 @@ class OneSignal {
         isMissing(token, 'updateUserJwt: token')) {
       return;
     }
-    JwtInvalidatedListeners.clearPending(externalId);
     return await _channel.invokeMethod('OneSignal#updateUserJwt', {
       'externalId': externalId,
       'token': token,

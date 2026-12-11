@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
@@ -85,10 +87,21 @@ class OneSignalMockChannelController {
         );
   }
 
-  void simulateUserJwtInvalidated(String externalId) {
-    simulateMethodCall('OneSignal#user', 'OneSignal#onUserJwtInvalidated', {
-      'externalId': externalId,
-    });
+  /// Returns Dart's reply: true when a listener heard the event.
+  Future<dynamic> simulateUserJwtInvalidated(String externalId) {
+    final completer = Completer<dynamic>();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .handlePlatformMessage(
+          _userChannel.name,
+          _userChannel.codec.encodeMethodCall(
+            MethodCall('OneSignal#onUserJwtInvalidated', {
+              'externalId': externalId,
+            }),
+          ),
+          (ByteData? data) =>
+              completer.complete(_userChannel.codec.decodeEnvelope(data!)),
+        );
+    return completer.future;
   }
 
   // Generic helper method to simulate method calls from native on any channel
@@ -161,6 +174,9 @@ class OneSignalMockChannelController {
         final args = call.arguments as Map<dynamic, dynamic>;
         state.externalId = args['externalId'] as String?;
         state.loginJwt = args['jwt'] as String?;
+        break;
+      case "OneSignal#addJwtInvalidatedListener":
+        state.addJwtInvalidatedListenerCallCount++;
         break;
       case "OneSignal#updateUserJwt":
         final args = call.arguments as Map<dynamic, dynamic>;
@@ -444,6 +460,7 @@ class OneSignalState {
   String? updatedJwtExternalId;
   String? updatedJwtToken;
   int updateUserJwtCallCount = 0;
+  int addJwtInvalidatedListenerCallCount = 0;
   String? language;
 
   // live activities

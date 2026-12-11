@@ -124,12 +124,19 @@ public class OneSignalPlugin extends FlutterMessengerResponder
     }
 
     private void login(MethodCall call, Result result) {
-        OneSignal.login((String) call.argument("externalId"), (String) call.argument("jwt"));
+        String externalId = call.argument("externalId");
+        String jwt = call.argument("jwt");
+        OneSignal.login(externalId, jwt);
+        if (jwt != null && !jwt.isEmpty()) {
+            OneSignalUser.getSharedInstance().clearPendingJwtInvalidated(externalId);
+        }
         replySuccess(result, null);
     }
 
     private void updateUserJwt(MethodCall call, Result result) {
-        OneSignal.updateUserJwt((String) call.argument("externalId"), (String) call.argument("token"));
+        String externalId = call.argument("externalId");
+        OneSignal.updateUserJwt(externalId, (String) call.argument("token"));
+        OneSignalUser.getSharedInstance().clearPendingJwtInvalidated(externalId);
         replySuccess(result, null);
     }
 

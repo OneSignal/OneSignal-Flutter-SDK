@@ -8,9 +8,12 @@ import com.onesignal.user.state.IUserStateObserver;
 import com.onesignal.user.state.UserChangedState;
 import io.flutter.plugin.common.BinaryMessenger;
 import io.flutter.plugin.common.MethodCall;
+import io.flutter.plugin.common.MethodChannel;
 import io.flutter.plugin.common.MethodChannel.MethodCallHandler;
 import io.flutter.plugin.common.MethodChannel.Result;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import org.json.JSONException;
@@ -25,6 +28,11 @@ public class OneSignalUser extends FlutterMessengerResponder
         }
         return sharedInstance;
     }
+
+    // Android only delivers to listeners registered when the 401 lands, unlike iOS which replays.
+    // Held here, outside Dart, so events survive a hot restart until Dart adds a listener.
+    private final LinkedHashSet<String> pendingJwtInvalidated = new LinkedHashSet<>();
+    private boolean jwtInvalidatedListenerRegistered;
 
     private OneSignalUser() {}
 
@@ -62,6 +70,8 @@ public class OneSignalUser extends FlutterMessengerResponder
         else if (call.method.contentEquals("OneSignal#getTags")) this.getTags(call, result);
         else if (call.method.contentEquals("OneSignal#lifecycleInit")) this.lifecycleInit(result);
         else if (call.method.contentEquals("OneSignal#trackEvent")) this.trackEvent(call, result);
+        else if (call.method.contentEquals("OneSignal#addJwtInvalidatedListener"))
+            this.addJwtInvalidatedListener(result);
         else replyNotImplemented(result);
     }
 
@@ -74,8 +84,7 @@ public class OneSignalUser extends FlutterMessengerResponder
     private void lifecycleInit(Result result) {
         OneSignal.getUser().removeObserver(this);
         OneSignal.getUser().addObserver(this);
-        OneSignal.removeUserJwtInvalidatedListener(this);
-        OneSignal.addUserJwtInvalidatedListener(this);
+        registerJwtInvalidatedListener();
         replySuccess(result, null);
     }
 
@@ -195,10 +204,67 @@ public class OneSignalUser extends FlutterMessengerResponder
         }
     }
 
+    private synchronized void registerJwtInvalidatedListener() {
+        if (jwtInvalidatedListenerRegistered) return;
+        try {
+            OneSignal.addUserJwtInvalidatedListener(this);
+        } catch (IllegalStateException e) {
+            // Native throws before init has started; lifecycleInit registers once it runs.
+            return;
+        }
+        jwtInvalidatedListenerRegistered = true;
+    }
+
+    private void addJwtInvalidatedListener(Result result) {
+        registerJwtInvalidatedListener();
+        List<String> pending;
+        synchronized (pendingJwtInvalidated) {
+            pending = new ArrayList<>(pendingJwtInvalidated);
+            pendingJwtInvalidated.clear();
+        }
+        for (String externalId : pending) {
+            sendJwtInvalidated(externalId);
+        }
+        replySuccess(result, null);
+    }
+
+    void clearPendingJwtInvalidated(String externalId) {
+        if (externalId == null) return;
+        synchronized (pendingJwtInvalidated) {
+            pendingJwtInvalidated.remove(externalId);
+        }
+    }
+
     @Override
     public void onUserJwtInvalidated(UserJwtInvalidatedEvent event) {
+        sendJwtInvalidated(event.getExternalId());
+    }
+
+    // Dart replies true only if a listener heard it; anything else holds the event for the next one.
+    private void sendJwtInvalidated(final String externalId) {
         HashMap<String, Object> hash = new HashMap<>();
-        hash.put("externalId", event.getExternalId());
-        invokeMethodOnUiThread("OneSignal#onUserJwtInvalidated", hash);
+        hash.put("externalId", externalId);
+        invokeMethodOnUiThread("OneSignal#onUserJwtInvalidated", hash, new MethodChannel.Result() {
+            @Override
+            public void success(Object delivered) {
+                if (!Boolean.TRUE.equals(delivered)) hold(externalId);
+            }
+
+            @Override
+            public void error(String code, String message, Object details) {
+                hold(externalId);
+            }
+
+            @Override
+            public void notImplemented() {
+                hold(externalId);
+            }
+        });
+    }
+
+    private void hold(String externalId) {
+        synchronized (pendingJwtInvalidated) {
+            pendingJwtInvalidated.add(externalId);
+        }
     }
 }

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:onesignal_flutter/src/jwt_invalidated.dart';
 import 'package:onesignal_flutter/src/pushsubscription.dart';
 import 'package:onesignal_flutter/src/utils.dart';
 
@@ -67,6 +66,8 @@ class OneSignalUser {
   MethodChannel _channel = const MethodChannel('OneSignal#user');
 
   List<OnUserChangeObserver> _observers = <OnUserChangeObserver>[];
+  List<OnUserJwtInvalidatedListener> _jwtInvalidatedListeners =
+      <OnUserJwtInvalidatedListener>[];
   // constructor method
   OneSignalUser() {
     this._channel.setMethodCallHandler(_handleMethod);
@@ -250,15 +251,27 @@ class OneSignalUser {
   ///
   /// Fetch a fresh JWT for the event's `externalId` from your backend and pass
   /// it to `OneSignal.updateUserJwt`. Requests for that user are held until
-  /// then. An event that fired before any listener was added is delivered to
-  /// the first listener added.
+  /// then. An event that fired while no listener was added is delivered once
+  /// one is.
   void addJwtInvalidatedListener(OnUserJwtInvalidatedListener listener) {
-    JwtInvalidatedListeners.add(listener);
+    final isFirst = _jwtInvalidatedListeners.isEmpty;
+    _jwtInvalidatedListeners.add(listener);
+    // Native holds events (Android) or pending token requests (iOS) while Dart
+    // has no listener, and delivers them once told one exists.
+    if (isFirst) {
+      _channel.invokeMethod("OneSignal#addJwtInvalidatedListener").catchError((
+        Object error,
+      ) {
+        logError(
+          'addJwtInvalidatedListener: native registration failed: $error',
+        );
+      });
+    }
   }
 
   /// Remove a JWT invalidated listener that has been previously added.
   void removeJwtInvalidatedListener(OnUserJwtInvalidatedListener listener) {
-    JwtInvalidatedListeners.remove(listener);
+    _jwtInvalidatedListeners.remove(listener);
   }
 
   Future<void> lifecycleInit() async {
@@ -266,17 +279,26 @@ class OneSignalUser {
   }
 
   // Private function that gets called by ObjC/Java
-  Future<Null> _handleMethod(MethodCall call) async {
+  Future<dynamic> _handleMethod(MethodCall call) async {
     if (call.method == 'OneSignal#onUserStateChange') {
       this._onUserStateChange(
         OSUserChangedState(call.arguments.cast<String, dynamic>()),
       );
     } else if (call.method == 'OneSignal#onUserJwtInvalidated') {
-      JwtInvalidatedListeners.dispatch(
+      return this._onUserJwtInvalidated(
         OSUserJwtInvalidatedEvent(call.arguments.cast<String, dynamic>()),
       );
     }
     return null;
+  }
+
+  // The reply tells Android whether to hold the event for the next listener.
+  bool _onUserJwtInvalidated(OSUserJwtInvalidatedEvent event) {
+    if (_jwtInvalidatedListeners.isEmpty) return false;
+    for (var listener in List.of(_jwtInvalidatedListeners)) {
+      listener(event);
+    }
+    return true;
   }
 
   void _onUserStateChange(OSUserChangedState stateChanges) async {

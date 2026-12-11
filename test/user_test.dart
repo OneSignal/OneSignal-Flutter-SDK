@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:onesignal_flutter/src/jwt_invalidated.dart';
 import 'package:onesignal_flutter/src/user.dart';
 
 import 'mock_channel.dart';
@@ -22,7 +21,6 @@ void main() {
     controller = OneSignalMockChannelController();
     controller.resetState();
     user = OneSignalUser();
-    JwtInvalidatedListeners.reset();
   });
 
   group('OSUserState', () {
@@ -380,54 +378,45 @@ void main() {
       expect(event.jsonRepresentation(), contains('"externalId": "user-1"'));
     });
 
-    test('delivers events to every listener', () {
+    test('tells native once when the first listener is added', () async {
+      user.addJwtInvalidatedListener((e) {});
+      user.addJwtInvalidatedListener((e) {});
+      await Future<void>.delayed(Duration.zero);
+
+      expect(controller.state.addJwtInvalidatedListenerCallCount, 1);
+    });
+
+    test('tells native again after the last listener is removed', () async {
+      void listener(OSUserJwtInvalidatedEvent e) {}
+      user.addJwtInvalidatedListener(listener);
+      user.removeJwtInvalidatedListener(listener);
+      user.addJwtInvalidatedListener((e) {});
+      await Future<void>.delayed(Duration.zero);
+
+      expect(controller.state.addJwtInvalidatedListenerCallCount, 2);
+    });
+
+    test('delivers events to every listener and replies true', () async {
       final first = <String>[];
       final second = <String>[];
       user.addJwtInvalidatedListener((e) => first.add(e.externalId));
       user.addJwtInvalidatedListener((e) => second.add(e.externalId));
 
-      controller.simulateUserJwtInvalidated('user-1');
+      final delivered = await controller.simulateUserJwtInvalidated('user-1');
 
+      expect(delivered, isTrue);
       expect(first, ['user-1']);
       expect(second, ['user-1']);
     });
 
-    test('stops delivering to a removed listener', () {
-      final received = <String>[];
-      void listener(OSUserJwtInvalidatedEvent e) => received.add(e.externalId);
-      user.addJwtInvalidatedListener(listener);
-      user.removeJwtInvalidatedListener(listener);
-
-      controller.simulateUserJwtInvalidated('user-1');
-
-      expect(received, isEmpty);
-    });
-
-    test('holds the latest event per user until a listener is added', () {
-      controller.simulateUserJwtInvalidated('user-1');
-      controller.simulateUserJwtInvalidated('user-2');
-      controller.simulateUserJwtInvalidated('user-1');
-
-      final first = <String>[];
-      user.addJwtInvalidatedListener((e) => first.add(e.externalId));
-      final second = <String>[];
-      user.addJwtInvalidatedListener((e) => second.add(e.externalId));
-
-      expect(first, ['user-1', 'user-2']);
-      expect(second, isEmpty);
-    });
-
-    test('holds events again once every listener is removed', () {
+    test('replies false with no listener so native holds the event', () async {
       void listener(OSUserJwtInvalidatedEvent e) {}
       user.addJwtInvalidatedListener(listener);
       user.removeJwtInvalidatedListener(listener);
 
-      controller.simulateUserJwtInvalidated('user-1');
+      final delivered = await controller.simulateUserJwtInvalidated('user-1');
 
-      final received = <String>[];
-      user.addJwtInvalidatedListener((e) => received.add(e.externalId));
-
-      expect(received, ['user-1']);
+      expect(delivered, isFalse);
     });
   });
 }
