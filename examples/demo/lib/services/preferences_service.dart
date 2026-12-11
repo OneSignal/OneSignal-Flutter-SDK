@@ -7,6 +7,7 @@ class PreferencesService {
   static const _keyLocationShared = 'location_shared';
   static const _keyIamPaused = 'iam_paused';
   static const _keyLanguage = 'language';
+  static const _keyJwt = 'jwt';
 
   late final SharedPreferences _prefs;
 
@@ -29,6 +30,13 @@ class PreferencesService {
   Future<void> setExternalUserId(String? value) {
     if (value == null) return _prefs.remove(_keyExternalUserId);
     return _prefs.setString(_keyExternalUserId, value);
+  }
+
+  // JWT for the logged-in user
+  String? get jwt => _prefs.getString(_keyJwt);
+  Future<void> setJwt(String? value) {
+    if (value == null || value.isEmpty) return _prefs.remove(_keyJwt);
+    return _prefs.setString(_keyJwt, value);
   }
 
   // Location shared
