@@ -100,7 +100,7 @@ public class OneSignalPlugin extends FlutterMessengerResponder
         else if (call.method.contentEquals("OneSignal#consentRequired")) this.setConsentRequired(call, result);
         else if (call.method.contentEquals("OneSignal#consentGiven")) this.setConsentGiven(call, result);
         else if (call.method.contentEquals("OneSignal#login")) this.login(call, result);
-        else if (call.method.contentEquals("OneSignal#loginWithJWT")) this.loginWithJWT(call, result);
+        else if (call.method.contentEquals("OneSignal#updateUserJwt")) this.updateUserJwt(call, result);
         else if (call.method.contentEquals("OneSignal#logout")) this.logout(call, result);
         else replyNotImplemented(result);
     }
@@ -124,12 +124,12 @@ public class OneSignalPlugin extends FlutterMessengerResponder
     }
 
     private void login(MethodCall call, Result result) {
-        OneSignal.login((String) call.argument("externalId"));
+        OneSignal.login((String) call.argument("externalId"), (String) call.argument("jwt"));
         replySuccess(result, null);
     }
 
-    private void loginWithJWT(MethodCall call, Result result) {
-        OneSignal.login((String) call.argument("externalId"), (String) call.argument("jwt"));
+    private void updateUserJwt(MethodCall call, Result result) {
+        OneSignal.updateUserJwt((String) call.argument("externalId"), (String) call.argument("token"));
         replySuccess(result, null);
     }
 

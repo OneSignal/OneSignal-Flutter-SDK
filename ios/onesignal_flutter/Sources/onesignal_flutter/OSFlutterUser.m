@@ -30,6 +30,9 @@
 #import <OneSignalFramework/OneSignalFramework.h>
 #import <OneSignalUser/OneSignalUser.h>
 
+@interface OSFlutterUser () <OSUserJwtInvalidatedListener>
+@end
+
 @implementation OSFlutterUser
 + (instancetype)sharedInstance {
   static OSFlutterUser *sharedInstance = nil;
@@ -163,7 +166,15 @@
            withResult:(FlutterResult)result {
   [OneSignal.User removeObserver:self];
   [OneSignal.User addObserver:self];
+  // Native holds this weakly; the shared instance keeps it alive.
+  [OneSignal removeUserJwtInvalidatedListener:self];
+  [OneSignal addUserJwtInvalidatedListener:self];
   result(nil);
+}
+
+- (void)onUserJwtInvalidatedWithEvent:(OSUserJwtInvalidatedEvent *)event {
+  [self.channel invokeMethod:@"OneSignal#onUserJwtInvalidated"
+                   arguments:@{@"externalId" : event.externalId}];
 }
 
 - (void)onUserStateDidChangeWithState:(OSUserChangedState *)state {

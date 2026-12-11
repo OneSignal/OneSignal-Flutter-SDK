@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:onesignal_flutter/src/jwt_invalidated.dart';
 import 'package:onesignal_flutter/src/pushsubscription.dart';
 import 'package:onesignal_flutter/src/utils.dart';
 
 typedef void OnUserChangeObserver(OSUserChangedState stateChanges);
+typedef void OnUserJwtInvalidatedListener(OSUserJwtInvalidatedEvent event);
 
 /// Represents the current user state with OneSignal.
 class OSUserState extends JSONStringRepresentable {
@@ -39,6 +41,19 @@ class OSUserChangedState extends JSONStringRepresentable {
     return convertToJsonString(<String, dynamic>{
       'current': current.mapRepresentation(),
     });
+  }
+}
+
+/// Fired when the JWT for [externalId] is rejected or has expired.
+class OSUserJwtInvalidatedEvent extends JSONStringRepresentable {
+  late String externalId;
+
+  OSUserJwtInvalidatedEvent(Map<String, dynamic> json) {
+    this.externalId = json['externalId'] as String;
+  }
+
+  String jsonRepresentation() {
+    return convertToJsonString(<String, dynamic>{'externalId': externalId});
   }
 }
 
@@ -230,6 +245,22 @@ class OneSignalUser {
     _observers.remove(observer);
   }
 
+  /// Add a listener that fires when the JWT for a user is rejected or has
+  /// expired, when Identity Verification is enabled for the app.
+  ///
+  /// Fetch a fresh JWT for the event's `externalId` from your backend and pass
+  /// it to `OneSignal.updateUserJwt`. Requests for that user are held until
+  /// then. An event that fired before any listener was added is delivered to
+  /// the first listener added.
+  void addJwtInvalidatedListener(OnUserJwtInvalidatedListener listener) {
+    JwtInvalidatedListeners.add(listener);
+  }
+
+  /// Remove a JWT invalidated listener that has been previously added.
+  void removeJwtInvalidatedListener(OnUserJwtInvalidatedListener listener) {
+    JwtInvalidatedListeners.remove(listener);
+  }
+
   Future<void> lifecycleInit() async {
     return await _channel.invokeMethod("OneSignal#lifecycleInit");
   }
@@ -239,6 +270,10 @@ class OneSignalUser {
     if (call.method == 'OneSignal#onUserStateChange') {
       this._onUserStateChange(
         OSUserChangedState(call.arguments.cast<String, dynamic>()),
+      );
+    } else if (call.method == 'OneSignal#onUserJwtInvalidated') {
+      JwtInvalidatedListeners.dispatch(
+        OSUserJwtInvalidatedEvent(call.arguments.cast<String, dynamic>()),
       );
     }
     return null;

@@ -1,6 +1,8 @@
 package com.onesignal.flutter;
 
+import com.onesignal.IUserJwtInvalidatedListener;
 import com.onesignal.OneSignal;
+import com.onesignal.UserJwtInvalidatedEvent;
 import com.onesignal.debug.internal.logging.Logging;
 import com.onesignal.user.state.IUserStateObserver;
 import com.onesignal.user.state.UserChangedState;
@@ -8,11 +10,13 @@ import io.flutter.plugin.common.BinaryMessenger;
 import io.flutter.plugin.common.MethodCall;
 import io.flutter.plugin.common.MethodChannel.MethodCallHandler;
 import io.flutter.plugin.common.MethodChannel.Result;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.json.JSONException;
 
-public class OneSignalUser extends FlutterMessengerResponder implements MethodCallHandler, IUserStateObserver {
+public class OneSignalUser extends FlutterMessengerResponder
+        implements MethodCallHandler, IUserStateObserver, IUserJwtInvalidatedListener {
     private static OneSignalUser sharedInstance;
 
     public static OneSignalUser getSharedInstance() {
@@ -70,6 +74,8 @@ public class OneSignalUser extends FlutterMessengerResponder implements MethodCa
     private void lifecycleInit(Result result) {
         OneSignal.getUser().removeObserver(this);
         OneSignal.getUser().addObserver(this);
+        OneSignal.removeUserJwtInvalidatedListener(this);
+        OneSignal.addUserJwtInvalidatedListener(this);
         replySuccess(result, null);
     }
 
@@ -187,5 +193,12 @@ public class OneSignalUser extends FlutterMessengerResponder implements MethodCa
                     "Encountered an error attempting to convert UserChangedState object to hash map:" + e.toString(),
                     null);
         }
+    }
+
+    @Override
+    public void onUserJwtInvalidated(UserJwtInvalidatedEvent event) {
+        HashMap<String, Object> hash = new HashMap<>();
+        hash.put("externalId", event.getExternalId());
+        invokeMethodOnUiThread("OneSignal#onUserJwtInvalidated", hash);
     }
 }

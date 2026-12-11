@@ -1,6 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
+import 'package:onesignal_flutter/src/jwt_invalidated.dart';
 
 import 'mock_channel.dart';
 
@@ -56,30 +56,104 @@ void main() {
       });
     });
 
-    group('loginWithJWT', () {
-      test('loginWithJWT invokes native method on Android only', () async {
-        // Override platform to Android for this test
-        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    group('login with JWT', () {
+      setUp(JwtInvalidatedListeners.reset);
 
-        // ignore: deprecated_member_use_from_same_package
-        await OneSignal.loginWithJWT('user-123', 'test-jwt-token');
+      test('login forwards the jwt to native', () async {
+        await OneSignal.login('user-123', 'jwt-token');
 
-        // On Android, the method should be invoked
-        // Note: The mock handler would need to be updated to handle this
-        // expect(channelController.state.externalId, equals('user-123'));
+        expect(channelController.state.externalId, equals('user-123'));
+        expect(channelController.state.loginJwt, equals('jwt-token'));
       });
 
-      test('loginWithJWT does nothing on ios platforms', () async {
-        // Ensure we're not on Android
-        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      test('login without a jwt sends null', () async {
+        await OneSignal.login('user-123');
 
-        // ignore: deprecated_member_use_from_same_package
-        await OneSignal.loginWithJWT('user-123', 'test-jwt-token');
-
-        // On iOS, the method should do nothing
-        expect(channelController.state.externalId, isNull);
+        expect(channelController.state.loginJwt, isNull);
       });
-    }, skip: true);
+
+      test('login treats an empty jwt as none', () async {
+        await OneSignal.login('user-123', '');
+
+        expect(channelController.state.externalId, equals('user-123'));
+        expect(channelController.state.loginJwt, isNull);
+      });
+
+      test('deprecated loginWithJWT forwards to login', () async {
+        // ignore: deprecated_member_use_from_same_package
+        await OneSignal.loginWithJWT('user-123', 'jwt-token');
+
+        expect(channelController.state.externalId, equals('user-123'));
+        expect(channelController.state.loginJwt, equals('jwt-token'));
+      });
+
+      test('login with a jwt drops a held event for that user', () async {
+        channelController.simulateUserJwtInvalidated('user-123');
+        channelController.simulateUserJwtInvalidated('other');
+        await OneSignal.login('user-123', 'fresh');
+
+        final received = <String>[];
+        OneSignal.User.addJwtInvalidatedListener(
+          (event) => received.add(event.externalId),
+        );
+
+        expect(received, equals(['other']));
+      });
+
+      test('login without a jwt keeps a held event', () async {
+        channelController.simulateUserJwtInvalidated('user-123');
+        await OneSignal.login('user-123');
+
+        final received = <String>[];
+        OneSignal.User.addJwtInvalidatedListener(
+          (event) => received.add(event.externalId),
+        );
+
+        expect(received, equals(['user-123']));
+      });
+    });
+
+    group('updateUserJwt', () {
+      setUp(JwtInvalidatedListeners.reset);
+
+      test('updateUserJwt forwards externalId and token', () async {
+        await OneSignal.updateUserJwt('user-123', 'fresh');
+
+        expect(channelController.state.updatedJwtExternalId, 'user-123');
+        expect(channelController.state.updatedJwtToken, 'fresh');
+      });
+
+      test('updateUserJwt ignores an empty externalId or token', () async {
+        await OneSignal.updateUserJwt('', 'fresh');
+        await OneSignal.updateUserJwt('user-123', '');
+
+        expect(channelController.state.updateUserJwtCallCount, 0);
+      });
+
+      test('updateUserJwt drops a held event for that user', () async {
+        channelController.simulateUserJwtInvalidated('user-123');
+        await OneSignal.updateUserJwt('user-123', 'fresh');
+
+        final received = <String>[];
+        OneSignal.User.addJwtInvalidatedListener(
+          (event) => received.add(event.externalId),
+        );
+
+        expect(received, isEmpty);
+      });
+
+      test('a rejected updateUserJwt keeps a held event', () async {
+        channelController.simulateUserJwtInvalidated('user-123');
+        await OneSignal.updateUserJwt('user-123', '');
+
+        final received = <String>[];
+        OneSignal.User.addJwtInvalidatedListener(
+          (event) => received.add(event.externalId),
+        );
+
+        expect(received, equals(['user-123']));
+      });
+    });
 
     group('logout', () {
       test('logout invokes native method', () async {

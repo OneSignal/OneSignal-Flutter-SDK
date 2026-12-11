@@ -85,6 +85,12 @@ class OneSignalMockChannelController {
         );
   }
 
+  void simulateUserJwtInvalidated(String externalId) {
+    simulateMethodCall('OneSignal#user', 'OneSignal#onUserJwtInvalidated', {
+      'externalId': externalId,
+    });
+  }
+
   // Generic helper method to simulate method calls from native on any channel
   void simulateMethodCall(
     String channelName,
@@ -152,12 +158,15 @@ class OneSignalMockChannelController {
         state.setAppId(call.arguments);
         break;
       case "OneSignal#login":
-        state.externalId =
-            (call.arguments as Map<dynamic, dynamic>)['externalId'] as String?;
+        final args = call.arguments as Map<dynamic, dynamic>;
+        state.externalId = args['externalId'] as String?;
+        state.loginJwt = args['jwt'] as String?;
         break;
-      case "OneSignal#loginWithJWT":
-        state.externalId =
-            (call.arguments as Map<dynamic, dynamic>)['externalId'] as String?;
+      case "OneSignal#updateUserJwt":
+        final args = call.arguments as Map<dynamic, dynamic>;
+        state.updateUserJwtCallCount++;
+        state.updatedJwtExternalId = args['externalId'] as String?;
+        state.updatedJwtToken = args['token'] as String?;
         break;
       case "OneSignal#logout":
         state.externalId = null;
@@ -431,6 +440,10 @@ class OneSignalState {
   OSNotificationDisplayType? inFocusDisplayType;
   bool? disablePush;
   String? externalId;
+  String? loginJwt;
+  String? updatedJwtExternalId;
+  String? updatedJwtToken;
+  int updateUserJwtCallCount = 0;
   String? language;
 
   // live activities
