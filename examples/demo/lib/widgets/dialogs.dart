@@ -226,6 +226,94 @@ class _SingleInputDialogState extends State<SingleInputDialog> {
   }
 }
 
+typedef UserJwtInput = ({String externalId, String? token});
+
+// External user id plus JWT (login, update user JWT)
+class UserJwtDialog extends StatefulWidget {
+  final String title;
+  final String confirmLabel;
+  final String tokenLabel;
+  final bool tokenRequired;
+  final String? initialExternalId;
+  final String externalIdSemanticsLabel;
+  final String tokenSemanticsLabel;
+  final String confirmSemanticsLabel;
+
+  const UserJwtDialog({
+    super.key,
+    required this.title,
+    required this.confirmLabel,
+    required this.tokenLabel,
+    required this.tokenRequired,
+    this.initialExternalId,
+    required this.externalIdSemanticsLabel,
+    required this.tokenSemanticsLabel,
+    required this.confirmSemanticsLabel,
+  });
+
+  @override
+  State<UserJwtDialog> createState() => _UserJwtDialogState();
+}
+
+class _UserJwtDialogState extends State<UserJwtDialog> {
+  late final _externalIdController = TextEditingController(
+    text: widget.initialExternalId,
+  );
+  final _tokenController = TextEditingController();
+
+  @override
+  void dispose() {
+    _externalIdController.dispose();
+    _tokenController.dispose();
+    super.dispose();
+  }
+
+  String get _externalId => _externalIdController.text.trim();
+  String get _token => _tokenController.text.trim();
+
+  bool get _isValid =>
+      _externalId.isNotEmpty && (!widget.tokenRequired || _token.isNotEmpty);
+
+  @override
+  Widget build(BuildContext context) {
+    return AppDialog(
+      title: widget.title,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _InputField(
+            identifier: widget.externalIdSemanticsLabel,
+            controller: _externalIdController,
+            label: 'External User Id',
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 12),
+          _InputField(
+            identifier: widget.tokenSemanticsLabel,
+            controller: _tokenController,
+            label: widget.tokenLabel,
+            maxLines: 4,
+            onChanged: (_) => setState(() {}),
+          ),
+        ],
+      ),
+      actions: [
+        DialogAction.cancel(onPressed: () => Navigator.pop(context)),
+        DialogAction(
+          label: widget.confirmLabel,
+          identifier: widget.confirmSemanticsLabel,
+          onPressed: _isValid
+              ? () => Navigator.pop<UserJwtInput>(context, (
+                  externalId: _externalId,
+                  token: _token.isEmpty ? null : _token,
+                ))
+              : null,
+        ),
+      ],
+    );
+  }
+}
+
 // Key-value pair input dialog (single pair)
 class PairInputDialog extends StatefulWidget {
   final String title;

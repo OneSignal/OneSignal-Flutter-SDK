@@ -68,7 +68,7 @@ flutter_launcher_icons:
 - `ONESIGNAL_APP_ID` -- OneSignal app id. Optional; `main.dart` falls back to `1154c350-e715-4b71-a58b-1b84b6745baa` when unset or empty.
 - `ONESIGNAL_API_KEY` -- REST API key used by `OneSignalApiService` for Live Activity update/end and notification sends.
 - `ONESIGNAL_ANDROID_CHANNEL_ID` -- optional Android notification channel id used by the REST send paths.
-- `SHOW_JWT` -- gates the JWT UI per the shared guide's Configuration section. `lib/config.dart` reads it, but nothing uses it yet: the Flutter SDK has no `login(externalId, jwt)`, `updateUserJwt`, JWT invalidated listener, or composite login, so the demo builds none of that UI.
+- The JWT UI (the Login dialog's JWT field, Update User JWT) always shows; this demo has no `SHOW_JWT` flag. Login With Profile isn't available yet.
 - `lib/config.dart` also holds `defaultAppId` and `resolveAppId()`. `AppViewModel.usesDefaultAppId` shows the App section's guidance banner only for the shared default app.
 
 ### Fonts
@@ -144,11 +144,11 @@ _iamPaused = _prefs.iamPaused;
 _locationShared = _prefs.locationShared;
 
 if (_externalUserId != null) {
-  OneSignal.login(_externalUserId!);
+  OneSignal.login(_externalUserId!, _prefs.jwt);
 }
 ```
 
-The cached `externalUserId` is the only value that drives an SDK call inside `loadInitialState()` -- it triggers `OneSignal.login(...)` so the SDK identity matches the persisted UI state. Push subscription id, opted-in flag, token, and permission are then read from the live SDK state, and the OneSignal ID is fetched via `OneSignal.User.getOnesignalId()`.
+The cached `externalUserId` (with the cached JWT, if any) is the only value that drives an SDK call inside `loadInitialState()` -- it triggers `OneSignal.login(...)` so the SDK identity matches the persisted UI state. Push subscription id, opted-in flag, token, and permission are then read from the live SDK state, and the OneSignal ID is fetched via `OneSignal.User.getOnesignalId()`.
 
 ### Observers
 
@@ -157,7 +157,14 @@ Register in `AppViewModel`:
 OneSignal.User.pushSubscription.addObserver(...)
 OneSignal.Notifications.addPermissionObserver(...)
 OneSignal.User.addObserver(...)
+OneSignal.User.addJwtInvalidatedListener(...)
 ```
+
+The JWT invalidated listener only logs `JWT invalidated: {externalId}` and clears the cached JWT for the logged-in user; the tester recovers with Update User JWT.
+
+### Identity Verification
+- Login and Update User JWT both use `UserJwtDialog` (External User Id plus a multi-line JWT field). The login JWT is optional; a blank one is passed as null.
+- The JWT from Login and Update User JWT is cached in `PreferencesService` for the user fetch, which uses `GET /users/by/external_id/{id}` with `Authorization: Bearer` when a JWT is cached. Logout clears it; Update User JWT for the logged-in user refetches.
 
 ---
 
