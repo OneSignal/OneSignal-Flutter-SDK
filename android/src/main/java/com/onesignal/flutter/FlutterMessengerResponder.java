@@ -131,6 +131,15 @@ abstract class FlutterMessengerResponder {
         });
     }
 
+    void invokeMethodOnUiThread(final String methodName, final HashMap map, final MethodChannel.Result reply) {
+        runOnMainThread(new Runnable() {
+            @Override
+            public void run() {
+                channel.invokeMethod(methodName, map, reply);
+            }
+        });
+    }
+
     void invokeMethodOnUiThread(final String methodName, final HashMap map) {
         // final MethodChannel channel = this.channel;
         runOnMainThread(new Runnable() {

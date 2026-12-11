@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
@@ -85,6 +87,23 @@ class OneSignalMockChannelController {
         );
   }
 
+  /// Returns Dart's reply: true when a listener heard the event.
+  Future<dynamic> simulateUserJwtInvalidated(String externalId) {
+    final completer = Completer<dynamic>();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .handlePlatformMessage(
+          _userChannel.name,
+          _userChannel.codec.encodeMethodCall(
+            MethodCall('OneSignal#onUserJwtInvalidated', {
+              'externalId': externalId,
+            }),
+          ),
+          (ByteData? data) =>
+              completer.complete(_userChannel.codec.decodeEnvelope(data!)),
+        );
+    return completer.future;
+  }
+
   // Generic helper method to simulate method calls from native on any channel
   void simulateMethodCall(
     String channelName,
@@ -152,12 +171,18 @@ class OneSignalMockChannelController {
         state.setAppId(call.arguments);
         break;
       case "OneSignal#login":
-        state.externalId =
-            (call.arguments as Map<dynamic, dynamic>)['externalId'] as String?;
+        final args = call.arguments as Map<dynamic, dynamic>;
+        state.externalId = args['externalId'] as String?;
+        state.loginJwt = args['jwt'] as String?;
         break;
-      case "OneSignal#loginWithJWT":
-        state.externalId =
-            (call.arguments as Map<dynamic, dynamic>)['externalId'] as String?;
+      case "OneSignal#addJwtInvalidatedListener":
+        state.addJwtInvalidatedListenerCallCount++;
+        break;
+      case "OneSignal#updateUserJwt":
+        final args = call.arguments as Map<dynamic, dynamic>;
+        state.updateUserJwtCallCount++;
+        state.updatedJwtExternalId = args['externalId'] as String?;
+        state.updatedJwtToken = args['token'] as String?;
         break;
       case "OneSignal#logout":
         state.externalId = null;
@@ -431,6 +456,11 @@ class OneSignalState {
   OSNotificationDisplayType? inFocusDisplayType;
   bool? disablePush;
   String? externalId;
+  String? loginJwt;
+  String? updatedJwtExternalId;
+  String? updatedJwtToken;
+  int updateUserJwtCallCount = 0;
+  int addJwtInvalidatedListenerCallCount = 0;
   String? language;
 
   // live activities

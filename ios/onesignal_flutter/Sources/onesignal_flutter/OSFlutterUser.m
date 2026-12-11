@@ -30,6 +30,9 @@
 #import <OneSignalFramework/OneSignalFramework.h>
 #import <OneSignalUser/OneSignalUser.h>
 
+@interface OSFlutterUser () <OSUserJwtInvalidatedListener>
+@end
+
 @implementation OSFlutterUser
 + (instancetype)sharedInstance {
   static OSFlutterUser *sharedInstance = nil;
@@ -78,6 +81,8 @@
     [self removeSms:call withResult:result];
   else if ([@"OneSignal#trackEvent" isEqualToString:call.method])
     [self trackEvent:call withResult:result];
+  else if ([@"OneSignal#addJwtInvalidatedListener" isEqualToString:call.method])
+    [self addJwtInvalidatedListener:call withResult:result];
   else if ([@"OneSignal#lifecycleInit" isEqualToString:call.method])
     [self lifecycleInit:call withResult:result];
   else
@@ -164,6 +169,23 @@
   [OneSignal.User removeObserver:self];
   [OneSignal.User addObserver:self];
   result(nil);
+}
+
+// Registered when Dart adds its first listener rather than at init: native
+// replays pending invalidations to a newly added listener, so the bridge holds
+// no events of its own. Re-added each time because a hot restart drops the Dart
+// listeners while this one stays registered. Native holds it weakly; the shared
+// instance keeps it alive.
+- (void)addJwtInvalidatedListener:(FlutterMethodCall *)call
+                       withResult:(FlutterResult)result {
+  [OneSignal removeUserJwtInvalidatedListener:self];
+  [OneSignal addUserJwtInvalidatedListener:self];
+  result(nil);
+}
+
+- (void)onUserJwtInvalidatedWithEvent:(OSUserJwtInvalidatedEvent *)event {
+  [self.channel invokeMethod:@"OneSignal#onUserJwtInvalidated"
+                   arguments:@{@"externalId" : event.externalId}];
 }
 
 - (void)onUserStateDidChangeWithState:(OSUserChangedState *)state {

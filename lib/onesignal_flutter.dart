@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:onesignal_flutter/src/debug.dart';
 import 'package:onesignal_flutter/src/inappmessages.dart';
@@ -9,6 +8,7 @@ import 'package:onesignal_flutter/src/location.dart';
 import 'package:onesignal_flutter/src/notifications.dart';
 import 'package:onesignal_flutter/src/session.dart';
 import 'package:onesignal_flutter/src/user.dart';
+import 'package:onesignal_flutter/src/utils.dart';
 
 export 'src/defines.dart';
 export 'src/inappmessage.dart';
@@ -60,27 +60,37 @@ class OneSignal {
   /// Login to OneSignal under the user identified by the [externalId] provided,
   /// switching the user context to that specific user.
   ///
+  /// Pass the [jwt] your backend generated for this user when Identity
+  /// Verification is enabled for the app. An empty [jwt] is treated as none.
+  ///
   /// An empty [externalId] goes to native, which logs it and ignores it.
-  static Future<void> login(String externalId) async {
+  static Future<void> login(String externalId, [String? jwt]) async {
+    final token = jwt == null || jwt.isEmpty ? null : jwt;
     return await _channel.invokeMethod('OneSignal#login', {
       'externalId': externalId,
+      'jwt': token,
     });
   }
 
-  /// Login to OneSignal under the user identified by the [externalId] provided.
-  ///
-  /// The act of logging a user into the OneSignal SDK will switch the
-  /// user context to that specific user.
-  @Deprecated(
-    'Do not use, this method is not implemented. See https://documentation.onesignal.com/docs/identity-verification for updates.',
-  )
+  /// Login to OneSignal under the user identified by the [externalId] provided,
+  /// using the [jwt] your backend generated for this user.
+  @Deprecated('Use login(externalId, jwt) instead.')
   static Future<void> loginWithJWT(String externalId, String jwt) async {
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      return await _channel.invokeMethod('OneSignal#loginWithJWT', {
-        'externalId': externalId,
-        'jwt': jwt,
-      });
+    return await login(externalId, jwt);
+  }
+
+  /// Replace the JWT for [externalId], typically after a JWT invalidated event
+  /// (see `OneSignal.User.addJwtInvalidatedListener`). Requests held while the
+  /// token was invalid are sent once a valid one is supplied.
+  static Future<void> updateUserJwt(String externalId, String token) async {
+    if (isMissing(externalId, 'updateUserJwt: externalId') ||
+        isMissing(token, 'updateUserJwt: token')) {
+      return;
     }
+    return await _channel.invokeMethod('OneSignal#updateUserJwt', {
+      'externalId': externalId,
+      'token': token,
+    });
   }
 
   /// Logout the user previously logged in via [login]. The user property now

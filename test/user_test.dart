@@ -369,4 +369,65 @@ void main() {
       });
     });
   });
+
+  group('JWT invalidated listener', () {
+    test('OSUserJwtInvalidatedEvent parses externalId', () {
+      final event = OSUserJwtInvalidatedEvent({'externalId': 'user-1'});
+
+      expect(event.externalId, 'user-1');
+      expect(event.jsonRepresentation(), contains('"externalId": "user-1"'));
+    });
+
+    test('tells native once when the first listener is added', () async {
+      user.addJwtInvalidatedListener((e) {});
+      user.addJwtInvalidatedListener((e) {});
+      await Future<void>.delayed(Duration.zero);
+
+      expect(controller.state.addJwtInvalidatedListenerCallCount, 1);
+    });
+
+    test('tells native again after the last listener is removed', () async {
+      void listener(OSUserJwtInvalidatedEvent e) {}
+      user.addJwtInvalidatedListener(listener);
+      user.removeJwtInvalidatedListener(listener);
+      user.addJwtInvalidatedListener((e) {});
+      await Future<void>.delayed(Duration.zero);
+
+      expect(controller.state.addJwtInvalidatedListenerCallCount, 2);
+    });
+
+    test('delivers events to every listener and replies true', () async {
+      final first = <String>[];
+      final second = <String>[];
+      user.addJwtInvalidatedListener((e) => first.add(e.externalId));
+      user.addJwtInvalidatedListener((e) => second.add(e.externalId));
+
+      final delivered = await controller.simulateUserJwtInvalidated('user-1');
+
+      expect(delivered, isTrue);
+      expect(first, ['user-1']);
+      expect(second, ['user-1']);
+    });
+
+    test('a throwing listener does not block others or the reply', () async {
+      final second = <String>[];
+      user.addJwtInvalidatedListener((e) => throw StateError('boom'));
+      user.addJwtInvalidatedListener((e) => second.add(e.externalId));
+
+      final delivered = await controller.simulateUserJwtInvalidated('user-1');
+
+      expect(delivered, isTrue);
+      expect(second, ['user-1']);
+    });
+
+    test('replies false with no listener so native holds the event', () async {
+      void listener(OSUserJwtInvalidatedEvent e) {}
+      user.addJwtInvalidatedListener(listener);
+      user.removeJwtInvalidatedListener(listener);
+
+      final delivered = await controller.simulateUserJwtInvalidated('user-1');
+
+      expect(delivered, isFalse);
+    });
+  });
 }
