@@ -61,11 +61,14 @@ class OneSignal {
   /// switching the user context to that specific user.
   ///
   /// Pass the [jwt] your backend generated for this user when Identity
-  /// Verification is enabled for the app. An empty [jwt] is treated as none.
+  /// Verification is enabled for the app. An empty [jwt], or one containing a
+  /// NUL, is treated as none.
   ///
   /// An empty [externalId] goes to native, which logs it and ignores it.
   static Future<void> login(String externalId, [String? jwt]) async {
-    final token = jwt == null || jwt.isEmpty ? null : jwt;
+    final token = jwt == null || jwt.isEmpty || jwt.contains('\u0000')
+        ? null
+        : jwt;
     return await _channel.invokeMethod('OneSignal#login', {
       'externalId': externalId,
       'jwt': token,

@@ -128,7 +128,7 @@ public class OneSignalPlugin extends FlutterMessengerResponder
         String externalId = call.argument("externalId");
         String jwt = call.argument("jwt");
         OneSignal.login(externalId, jwt);
-        if (jwt != null && !jwt.isEmpty()) {
+        if (isUsable(jwt)) {
             OneSignalUser.getSharedInstance().clearPendingJwtInvalidated(externalId);
         }
         replySuccess(result, null);
@@ -136,9 +136,19 @@ public class OneSignalPlugin extends FlutterMessengerResponder
 
     private void updateUserJwt(MethodCall call, Result result) {
         String externalId = call.argument("externalId");
-        OneSignal.updateUserJwt(externalId, (String) call.argument("token"));
+        String token = call.argument("token");
+        if (!isUsable(externalId) || !isUsable(token)) {
+            replySuccess(result, null);
+            return;
+        }
+        OneSignal.updateUserJwt(externalId, token);
         OneSignalUser.getSharedInstance().clearPendingJwtInvalidated(externalId);
         replySuccess(result, null);
+    }
+
+    // Native treats a value containing a NUL as missing.
+    private static boolean isUsable(String value) {
+        return value != null && !value.isEmpty() && value.indexOf('\0') < 0;
     }
 
     private void logout(MethodCall call, Result result) {

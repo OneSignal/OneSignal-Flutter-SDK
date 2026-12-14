@@ -76,6 +76,13 @@ void main() {
         expect(channelController.state.loginJwt, isNull);
       });
 
+      test('login treats a jwt containing a NUL as none', () async {
+        await OneSignal.login('user-123', 'jwt\u0000token');
+
+        expect(channelController.state.externalId, equals('user-123'));
+        expect(channelController.state.loginJwt, isNull);
+      });
+
       test('deprecated loginWithJWT forwards to login', () async {
         // ignore: deprecated_member_use_from_same_package
         await OneSignal.loginWithJWT('user-123', 'jwt-token');
@@ -99,6 +106,16 @@ void main() {
 
         expect(channelController.state.updateUserJwtCallCount, 0);
       });
+
+      test(
+        'updateUserJwt ignores an externalId or token containing a NUL',
+        () async {
+          await OneSignal.updateUserJwt('user\u0000123', 'fresh');
+          await OneSignal.updateUserJwt('user-123', 'fre\u0000sh');
+
+          expect(channelController.state.updateUserJwtCallCount, 0);
+        },
+      );
     });
 
     group('logout', () {

@@ -5,7 +5,9 @@ import 'package:flutter/foundation.dart';
 void logError(String message) => debugPrint('[OneSignal] $message');
 
 bool isMissing(Object? value, String api) {
-  if (value is String && value.isNotEmpty) return false;
+  if (value is String && value.isNotEmpty && !value.contains('\u0000')) {
+    return false;
+  }
   logError('$api is required');
   return true;
 }
