@@ -87,7 +87,6 @@ class OneSignalMockChannelController {
         );
   }
 
-  /// Returns Dart's reply: true when a listener heard the event.
   Future<dynamic> simulateUserJwtInvalidated(String externalId) {
     final completer = Completer<dynamic>();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

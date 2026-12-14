@@ -251,13 +251,13 @@ class OneSignalUser {
   ///
   /// Fetch a fresh JWT for the event's `externalId` from your backend and pass
   /// it to `OneSignal.updateUserJwt`. Requests for that user are held until
-  /// then. An event that fired while no listener was added is delivered once
-  /// one is.
+  /// then. Invalidations still waiting on a token are delivered again each
+  /// time a listener is added while none were.
   void addJwtInvalidatedListener(OnUserJwtInvalidatedListener listener) {
     final isFirst = _jwtInvalidatedListeners.isEmpty;
     _jwtInvalidatedListeners.add(listener);
-    // Native holds events (Android) or pending token requests (iOS) while Dart
-    // has no listener, and delivers them once told one exists.
+    // Native keeps each invalidation until a token is stored and replays them
+    // when told a listener exists.
     if (isFirst) {
       _channel.invokeMethod("OneSignal#addJwtInvalidatedListener").catchError((
         Object error,
@@ -285,25 +285,21 @@ class OneSignalUser {
         OSUserChangedState(call.arguments.cast<String, dynamic>()),
       );
     } else if (call.method == 'OneSignal#onUserJwtInvalidated') {
-      return this._onUserJwtInvalidated(
+      this._onUserJwtInvalidated(
         OSUserJwtInvalidatedEvent(call.arguments.cast<String, dynamic>()),
       );
     }
     return null;
   }
 
-  // The reply tells Android whether to hold the event for the next listener.
-  bool _onUserJwtInvalidated(OSUserJwtInvalidatedEvent event) {
-    if (_jwtInvalidatedListeners.isEmpty) return false;
+  void _onUserJwtInvalidated(OSUserJwtInvalidatedEvent event) {
     for (var listener in List.of(_jwtInvalidatedListeners)) {
-      // A throw here would skip later listeners and make Android hold and resend the event.
       try {
         listener(event);
       } catch (e) {
         logError('JWT invalidated listener threw: $e');
       }
     }
-    return true;
   }
 
   void _onUserStateChange(OSUserChangedState stateChanges) async {

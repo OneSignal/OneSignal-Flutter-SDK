@@ -396,38 +396,37 @@ void main() {
       expect(controller.state.addJwtInvalidatedListenerCallCount, 2);
     });
 
-    test('delivers events to every listener and replies true', () async {
+    test('delivers events to every listener', () async {
       final first = <String>[];
       final second = <String>[];
       user.addJwtInvalidatedListener((e) => first.add(e.externalId));
       user.addJwtInvalidatedListener((e) => second.add(e.externalId));
 
-      final delivered = await controller.simulateUserJwtInvalidated('user-1');
+      await controller.simulateUserJwtInvalidated('user-1');
 
-      expect(delivered, isTrue);
       expect(first, ['user-1']);
       expect(second, ['user-1']);
     });
 
-    test('a throwing listener does not block others or the reply', () async {
+    test('a throwing listener does not block others', () async {
       final second = <String>[];
       user.addJwtInvalidatedListener((e) => throw StateError('boom'));
       user.addJwtInvalidatedListener((e) => second.add(e.externalId));
 
-      final delivered = await controller.simulateUserJwtInvalidated('user-1');
+      await controller.simulateUserJwtInvalidated('user-1');
 
-      expect(delivered, isTrue);
       expect(second, ['user-1']);
     });
 
-    test('replies false with no listener so native holds the event', () async {
-      void listener(OSUserJwtInvalidatedEvent e) {}
+    test('an event with no listener is ignored', () async {
+      final heard = <String>[];
+      void listener(OSUserJwtInvalidatedEvent e) => heard.add(e.externalId);
       user.addJwtInvalidatedListener(listener);
       user.removeJwtInvalidatedListener(listener);
 
-      final delivered = await controller.simulateUserJwtInvalidated('user-1');
+      await controller.simulateUserJwtInvalidated('user-1');
 
-      expect(delivered, isFalse);
+      expect(heard, isEmpty);
     });
   });
 }
