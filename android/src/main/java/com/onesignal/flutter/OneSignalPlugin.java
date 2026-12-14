@@ -146,7 +146,7 @@ public class OneSignalPlugin extends FlutterMessengerResponder
         replySuccess(result, null);
     }
 
-    // Native treats a value containing a NUL as missing.
+    // A value with a NUL is never valid: updateUserJwt drops it, and login stores one that will 401.
     private static boolean isUsable(String value) {
         return value != null && !value.isEmpty() && value.indexOf('\0') < 0;
     }
