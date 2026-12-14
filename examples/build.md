@@ -181,7 +181,7 @@ The JWT invalidated listener only logs `JWT invalidated: {externalId}` and clear
 - The Push section shows a read-only **Status** row above the **Opted In** toggle: `Subscribed` when `pushSubscription.optedIn` is true, notification permission is granted, and a push token is present; otherwise `Unsubscribed`. `AppViewModel.isPushSubscribed` derives this from the push subscription and permission observers.
 
 ### Language
-- The User section has a **Language** dropdown (`Device Default` plus the shared language list) after External ID. The selection is cached in `PreferencesService`. Login and logout reset the picker to `Device Default` locally (clear the cached value and UI state) without calling `OneSignal.User.setLanguage`, since `''` would send the device language and overwrite the user's backend value.
+- The User section has a **Language** dropdown (`Device Default` plus the shared language list) after External ID. The selection is cached in `PreferencesService`. Logout and logging in as a different user reset the picker to `Device Default` locally (clear the cached value and UI state) without calling `OneSignal.User.setLanguage`, since `''` would send the device language and overwrite the user's backend value. Logging in again as the same user keeps the picker.
 - Selecting `Device Default` in the picker calls `OneSignal.User.setLanguage('')`, which the native SDK resolves to the device language.
 - `DropdownButton` sizes itself to its widest option, so set `alignment: AlignmentDirectional.centerEnd` to keep the selected value next to the arrow, and `menuMaxHeight` so the open menu doesn't cover the screen.
 

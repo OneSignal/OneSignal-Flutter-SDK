@@ -302,14 +302,21 @@ class AppViewModel extends ChangeNotifier {
   Future<void> loginUser(String externalUserId, [String? jwt]) async {
     if (externalUserId == _prefs.externalUserId) {
       // Same user: native emits no user change and keeps its token when none
-      // is passed.
-      await OneSignal.login(externalUserId, jwt);
-      if (jwt != null) await _prefs.setJwt(jwt);
-      LogService.info('Logged in as: $externalUserId');
+      // is passed. The language picker stays, since the user didn't change.
+      try {
+        await OneSignal.login(externalUserId, jwt);
+        if (jwt != null) await _prefs.setJwt(jwt);
+        LogService.info('Logged in as: $externalUserId');
+      } catch (e) {
+        LogService.error('Login error: $e');
+        return;
+      }
       await fetchUserDataFromApi();
       return;
     }
 
+    // Drops an in-flight fetch so it can't restore the previous user.
+    _fetchSequence++;
     _aliasesList = [];
     _emailsList = [];
     _smsNumbersList = [];
@@ -335,6 +342,9 @@ class AppViewModel extends ChangeNotifier {
   }
 
   Future<void> logoutUser() async {
+    // Drops an in-flight fetch so it can't restore the logged-out user.
+    _fetchSequence++;
+    _isLoading = false;
     _externalUserId = null;
     _aliasesList = [];
     _emailsList = [];
@@ -355,7 +365,12 @@ class AppViewModel extends ChangeNotifier {
   }
 
   Future<void> updateUserJwt(String externalUserId, String token) async {
-    await OneSignal.updateUserJwt(externalUserId, token);
+    try {
+      await OneSignal.updateUserJwt(externalUserId, token);
+    } catch (e) {
+      LogService.error('Update user JWT error: $e');
+      return;
+    }
     LogService.info('Updated JWT for: $externalUserId');
     // Only one token is cached, and it belongs to the logged-in user.
     if (externalUserId != _prefs.externalUserId) return;

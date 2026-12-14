@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../models/notification_type.dart';
 import '../models/user_data.dart';
+import 'log_service.dart';
 
 const String _defaultAndroidChannelId = 'b3b015d9-c050-4042-8548-dcc34aa44aa4';
 
@@ -226,7 +227,9 @@ class OneSignalApiService {
         final json = jsonDecode(response.body) as Map<String, dynamic>;
         return UserData.fromJson(json);
       }
-      debugPrint('Fetch user returned ${response.statusCode}');
+      LogService.error(
+        'Fetch user by ${signed ? 'external_id' : 'onesignal_id'} returned ${response.statusCode}',
+      );
       return null;
     } catch (e) {
       debugPrint('Fetch user error: $e');

@@ -269,7 +269,8 @@ class _UserJwtDialogState extends State<UserJwtDialog> {
   }
 
   String get _externalId => _externalIdController.text.trim();
-  String get _token => _tokenController.text.trim();
+  // A JWT has no whitespace; a pasted token can wrap across lines.
+  String get _token => _tokenController.text.replaceAll(RegExp(r'\s'), '');
 
   bool get _isValid =>
       _externalId.isNotEmpty && (!widget.tokenRequired || _token.isNotEmpty);
