@@ -86,14 +86,23 @@ class OneSignal {
   /// (see `OneSignal.User.addJwtInvalidatedListener`). Requests held while the
   /// token was invalid are sent once a valid one is supplied.
   static Future<void> updateUserJwt(String externalId, String token) async {
-    if (isMissing(externalId, 'updateUserJwt: externalId') ||
-        isMissing(token, 'updateUserJwt: token')) {
+    if (_isMissingJwtArg(externalId, 'updateUserJwt: externalId') ||
+        _isMissingJwtArg(token, 'updateUserJwt: token')) {
       return;
     }
     return await _channel.invokeMethod('OneSignal#updateUserJwt', {
       'externalId': externalId,
       'token': token,
     });
+  }
+
+  // Native treats a value containing a NUL as missing and stores nothing.
+  static bool _isMissingJwtArg(String value, String api) {
+    if (value.contains('\u0000')) {
+      logError('$api contains a NUL');
+      return true;
+    }
+    return isMissing(value, api);
   }
 
   /// Logout the user previously logged in via [login]. The user property now
