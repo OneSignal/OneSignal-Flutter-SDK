@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onesignal_flutter/src/user.dart';
 
@@ -410,12 +412,17 @@ void main() {
 
     test('a throwing listener does not block others', () async {
       final second = <String>[];
+      final errors = <Object>[];
       user.addJwtInvalidatedListener((e) => throw StateError('boom'));
       user.addJwtInvalidatedListener((e) => second.add(e.externalId));
 
-      await controller.simulateUserJwtInvalidated('user-1');
+      await runZonedGuarded<Future<void>>(
+        () => controller.simulateUserJwtInvalidated('user-1'),
+        (error, stackTrace) => errors.add(error),
+      );
 
       expect(second, ['user-1']);
+      expect(errors, [isA<StateError>()]);
     });
 
     test('an event with no listener is ignored', () async {

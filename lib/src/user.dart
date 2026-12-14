@@ -296,8 +296,8 @@ class OneSignalUser {
     for (var listener in List.of(_jwtInvalidatedListeners)) {
       try {
         listener(event);
-      } catch (e) {
-        logError('JWT invalidated listener threw: $e');
+      } catch (error, stackTrace) {
+        Zone.current.handleUncaughtError(error, stackTrace);
       }
     }
   }

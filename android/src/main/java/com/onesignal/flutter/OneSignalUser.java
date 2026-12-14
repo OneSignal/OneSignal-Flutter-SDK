@@ -224,6 +224,7 @@ public class OneSignalUser extends FlutterMessengerResponder
             OneSignal.addUserJwtInvalidatedListener(this);
         } catch (IllegalStateException e) {
             // Native throws before init has started; lifecycleInit registers once it runs.
+            Logging.debug("JWT invalidated listener deferred until OneSignal is initialized", null);
             return;
         }
         jwtInvalidatedListenerRegistered = true;
