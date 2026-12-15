@@ -375,7 +375,11 @@ class AppViewModel extends ChangeNotifier {
     // Only one token is cached, and it belongs to the logged-in user.
     if (externalUserId != _prefs.externalUserId) return;
     await _prefs.setJwt(token);
-    await fetchUserDataFromApi();
+    // A user whose Create User is still held has no OneSignal ID; the User
+    // observer fetches once native sends it.
+    if (await OneSignal.User.getOnesignalId() != null) {
+      await fetchUserDataFromApi();
+    }
   }
 
   // Language

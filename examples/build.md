@@ -164,7 +164,7 @@ The JWT invalidated listener only logs `JWT invalidated: {externalId}` and clear
 
 ### Identity Verification
 - Login and Update User JWT both use `UserJwtDialog` (External User Id plus a multi-line JWT field). The login JWT is optional; a blank one is passed as null.
-- The JWT from Login and Update User JWT is cached in `PreferencesService` for the user fetch, which uses `GET /users/by/external_id/{id}` with `Authorization: Bearer` when a JWT is cached. Logout clears it; Update User JWT for the logged-in user refetches.
+- The JWT from Login and Update User JWT is cached in `PreferencesService` for the user fetch, which uses `GET /users/by/external_id/{id}` with `Authorization: Bearer` when a JWT is cached. Logout clears it; Update User JWT for the logged-in user refetches, unless the user has no OneSignal ID yet (a login whose Create User was held on a 401), in which case the User observer fetches once native sends it.
 
 ---
 
