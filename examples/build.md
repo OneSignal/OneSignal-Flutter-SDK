@@ -105,7 +105,7 @@ Use **Provider** for dependency injection and **ChangeNotifier** for reactive st
 - `PreferencesService` wraps `SharedPreferences`
 - In-memory lists use `List<MapEntry<String, String>>` for triggers, aliases, tags
 - Triggers list (`triggersList`) is NOT persisted to `SharedPreferences`
-- After fetching the user from the REST API, merge results into existing in-memory lists (`_mergePairs` for tag/alias maps, `_mergeUnique` for emails/SMS) so locally-added entries that have not yet round-tripped through the API are preserved.
+- After fetching the user from the REST API, merge results into existing in-memory lists (`_mergePairs` for tag/alias maps, `_mergeUnique` for emails/SMS) so locally-added entries that have not yet round-tripped through the API are preserved. A same-user login and Update User JWT for the logged-in user call `fetchUserDataFromApi(replace: true)`, which replaces the aliases, tags, emails and SMS lists with the response.
 
 ### SDK State Restoration
 
@@ -164,6 +164,8 @@ The JWT invalidated listener only logs `JWT invalidated: {externalId}` and clear
 
 ### Identity Verification
 - Login and Update User JWT both use `UserJwtDialog` (External User Id plus a multi-line JWT field). The login JWT is optional; a blank one is passed as null.
+- Login writes the external ID and JWT to `PreferencesService` before calling `OneSignal.login`, because the User observer can fire before login returns and its fetch reads them back. If login throws, the previous values are restored.
+- A same-user login gets no User observer event (native emits no user change), so it caches the JWT if one was given, resets the language picker, and fetches with replace.
 - The JWT from Login and Update User JWT is cached in `PreferencesService` for the user fetch, which uses `GET /users/by/external_id/{id}` with `Authorization: Bearer` when a JWT is cached. Logout clears it; Update User JWT for the logged-in user refetches, unless the user has no OneSignal ID yet (a login whose Create User was held on a 401), in which case the User observer fetches once native sends it.
 
 ---

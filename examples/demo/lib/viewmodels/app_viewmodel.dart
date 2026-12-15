@@ -253,7 +253,7 @@ class AppViewModel extends ChangeNotifier {
   // Fetch user data from API. Owns the isLoading toggle and uses a
   // request-sequence guard so stale results are dropped if a newer fetch
   // started before this one finishes.
-  Future<void> fetchUserDataFromApi() async {
+  Future<void> fetchUserDataFromApi({bool replace = false}) async {
     final requestId = ++_fetchSequence;
     _isLoading = true;
     notifyListeners();
@@ -279,10 +279,17 @@ class AppViewModel extends ChangeNotifier {
 
       if (_fetchSequence != requestId) return;
 
-      _aliasesList = _mergePairs(_aliasesList, userData.aliases);
-      _tagsList = _mergePairs(_tagsList, userData.tags);
-      _emailsList = _mergeUnique(_emailsList, userData.emails);
-      _smsNumbersList = _mergeUnique(_smsNumbersList, userData.smsNumbers);
+      if (replace) {
+        _aliasesList = userData.aliases.entries.toList();
+        _tagsList = userData.tags.entries.toList();
+        _emailsList = List.of(userData.emails);
+        _smsNumbersList = List.of(userData.smsNumbers);
+      } else {
+        _aliasesList = _mergePairs(_aliasesList, userData.aliases);
+        _tagsList = _mergePairs(_tagsList, userData.tags);
+        _emailsList = _mergeUnique(_emailsList, userData.emails);
+        _smsNumbersList = _mergeUnique(_smsNumbersList, userData.smsNumbers);
+      }
 
       if (userData.externalId != null) {
         _externalUserId = userData.externalId;
@@ -302,19 +309,22 @@ class AppViewModel extends ChangeNotifier {
   Future<void> loginUser(String externalUserId, [String? jwt]) async {
     if (externalUserId == _prefs.externalUserId) {
       // Same user: native emits no user change and keeps its token when none
-      // is passed. The language picker stays, since the user didn't change.
+      // is passed.
       try {
         await OneSignal.login(externalUserId, jwt);
         if (jwt != null) await _prefs.setJwt(jwt);
+        await _resetLanguagePicker();
         LogService.info('Logged in as: $externalUserId');
       } catch (e) {
         LogService.error('Login error: $e');
         return;
       }
-      await fetchUserDataFromApi();
+      await fetchUserDataFromApi(replace: true);
       return;
     }
 
+    final previousExternalId = _prefs.externalUserId;
+    final previousJwt = _prefs.jwt;
     // Drops an in-flight fetch so it can't restore the previous user.
     _fetchSequence++;
     _aliasesList = [];
@@ -327,15 +337,20 @@ class AppViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await OneSignal.login(externalUserId, jwt);
+      // fetchUserDataFromApi reads these back, and the User observer can fire
+      // before login returns.
       await _prefs.setExternalUserId(externalUserId);
       await _prefs.setJwt(jwt);
+      await OneSignal.login(externalUserId, jwt);
       await _resetLanguagePicker();
       LogService.info('Logged in as: $externalUserId');
       // The User observer runs fetchUserDataFromApi once the new onesignalId
       // is assigned; that call clears _isLoading in its finally.
     } catch (e) {
       LogService.error('Login error: $e');
+      await _prefs.setExternalUserId(previousExternalId);
+      await _prefs.setJwt(previousJwt);
+      _externalUserId = previousExternalId;
       _isLoading = false;
       notifyListeners();
     }
@@ -378,7 +393,7 @@ class AppViewModel extends ChangeNotifier {
     // A user whose Create User is still held has no OneSignal ID; the User
     // observer fetches once native sends it.
     if (await OneSignal.User.getOnesignalId() != null) {
-      await fetchUserDataFromApi();
+      await fetchUserDataFromApi(replace: true);
     }
   }
 
