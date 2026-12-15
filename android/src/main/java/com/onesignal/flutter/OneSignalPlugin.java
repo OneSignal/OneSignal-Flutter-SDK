@@ -146,7 +146,7 @@ public class OneSignalPlugin extends FlutterMessengerResponder
         replySuccess(result, null);
     }
 
-    // A value with a NUL is never valid: updateUserJwt drops it, and login stores one that will 401.
+    // Native updateUserJwt drops a value containing a NUL. Dart sends null in place of such a login JWT.
     private static boolean isUsable(String value) {
         return value != null && !value.isEmpty() && value.indexOf('\0') < 0;
     }
