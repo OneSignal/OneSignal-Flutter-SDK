@@ -132,15 +132,14 @@
 
 - (void)setupDefault:(FlutterMethodCall *)call
           withResult:(FlutterResult)result {
-  NSDictionary *options = call.arguments[@"options"];
+  id options = call.arguments[@"options"];
 
   LiveActivitySetupOptions *laOptions = nil;
 
-  if (options != [NSNull null]) {
-    laOptions = [LiveActivitySetupOptions alloc];
-    [laOptions setEnablePushToStart:[options[@"enablePushToStart"] boolValue]];
-    [laOptions
-        setEnablePushToUpdate:[options[@"enablePushToUpdate"] boolValue]];
+  if ([options isKindOfClass:[NSDictionary class]]) {
+    laOptions = [[LiveActivitySetupOptions alloc]
+        initWithEnablePushToStart:[options[@"enablePushToStart"] boolValue]
+               enablePushToUpdate:[options[@"enablePushToUpdate"] boolValue]];
   }
 
   if (@available(iOS 16.1, *)) {

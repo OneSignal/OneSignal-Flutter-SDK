@@ -30,6 +30,9 @@
 #import <OneSignalFramework/OneSignalFramework.h>
 #import <OneSignalUser/OneSignalUser.h>
 
+@interface OSFlutterUser () <OSUserStateObserver>
+@end
+
 @implementation OSFlutterUser
 + (instancetype)sharedInstance {
   static OSFlutterUser *sharedInstance = nil;
@@ -102,7 +105,7 @@
 
 - (void)removeAliases:(FlutterMethodCall *)call
            withResult:(FlutterResult)result {
-  NSDictionary *aliases = call.arguments;
+  NSArray<NSString *> *aliases = call.arguments;
   [OneSignal.User removeAliases:aliases];
   result(nil);
 }
@@ -114,7 +117,7 @@
 }
 
 - (void)removeTags:(FlutterMethodCall *)call withResult:(FlutterResult)result {
-  NSDictionary *tags = call.arguments;
+  NSArray<NSString *> *tags = call.arguments;
   [OneSignal.User removeTags:tags];
   result(nil);
 }
@@ -167,8 +170,8 @@
 }
 
 - (void)onUserStateDidChangeWithState:(OSUserChangedState *)state {
-  NSString *onesignalId = [self getStringOrNSNull:state.current.onesignalId];
-  NSString *externalId = [self getStringOrNSNull:state.current.externalId];
+  id onesignalId = [self getStringOrNSNull:state.current.onesignalId];
+  id externalId = [self getStringOrNSNull:state.current.externalId];
 
   NSMutableDictionary *result = [NSMutableDictionary new];
 
@@ -192,7 +195,7 @@
 }
 
 /** Helper method to return NSNull if string is empty or nil **/
-- (NSString *)getStringOrNSNull:(NSString *)string {
+- (id)getStringOrNSNull:(NSString *)string {
   // length method can be used on nil and strings
   if (string.length > 0) {
     return string;
