@@ -30,7 +30,8 @@
 #import <OneSignalFramework/OneSignalFramework.h>
 
 @interface OSFlutterInAppMessages
-    : NSObject <FlutterPlugin, OSInAppMessageLifecycleListener>
+    : NSObject <FlutterPlugin, OSInAppMessageClickListener,
+                OSInAppMessageLifecycleListener>
 
 @property(strong, nonatomic) FlutterMethodChannel *channel;
 + (instancetype)sharedInstance;
