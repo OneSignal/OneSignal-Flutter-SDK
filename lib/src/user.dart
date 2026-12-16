@@ -5,6 +5,7 @@ import 'package:onesignal_flutter/src/pushsubscription.dart';
 import 'package:onesignal_flutter/src/utils.dart';
 
 typedef void OnUserChangeObserver(OSUserChangedState stateChanges);
+typedef void OnUserJwtInvalidatedListener(OSUserJwtInvalidatedEvent event);
 
 /// Represents the current user state with OneSignal.
 class OSUserState extends JSONStringRepresentable {
@@ -42,6 +43,20 @@ class OSUserChangedState extends JSONStringRepresentable {
   }
 }
 
+/// Fired when the SDK needs a JWT for [externalId], because the current one
+/// was rejected or expired, or on iOS because a login gave none.
+class OSUserJwtInvalidatedEvent extends JSONStringRepresentable {
+  late String externalId;
+
+  OSUserJwtInvalidatedEvent(Map<String, dynamic> json) {
+    this.externalId = json['externalId'] as String;
+  }
+
+  String jsonRepresentation() {
+    return convertToJsonString(<String, dynamic>{'externalId': externalId});
+  }
+}
+
 class OneSignalUser {
   static OneSignalPushSubscription _pushSubscription =
       new OneSignalPushSubscription();
@@ -52,6 +67,8 @@ class OneSignalUser {
   MethodChannel _channel = const MethodChannel('OneSignal#user');
 
   List<OnUserChangeObserver> _observers = <OnUserChangeObserver>[];
+  List<OnUserJwtInvalidatedListener> _jwtInvalidatedListeners =
+      <OnUserJwtInvalidatedListener>[];
   // constructor method
   OneSignalUser() {
     this._channel.setMethodCallHandler(_handleMethod);
@@ -230,18 +247,61 @@ class OneSignalUser {
     _observers.remove(observer);
   }
 
+  /// Add a listener that fires when the SDK needs a JWT for a user, because the
+  /// current one was rejected or expired, or on iOS because a login gave none.
+  /// Only fires when Identity Verification is enabled for the app.
+  ///
+  /// Fetch a fresh JWT for the event's `externalId` from your backend and pass
+  /// it to `OneSignal.updateUserJwt`. Requests for that user are held until
+  /// then. Invalidations still waiting on a token are delivered again each
+  /// time a listener is added while none were.
+  void addJwtInvalidatedListener(OnUserJwtInvalidatedListener listener) {
+    final isFirst = _jwtInvalidatedListeners.isEmpty;
+    _jwtInvalidatedListeners.add(listener);
+    // Native keeps each invalidation until a token is stored and replays them
+    // when told a listener exists.
+    if (isFirst) {
+      _channel.invokeMethod("OneSignal#addJwtInvalidatedListener").catchError((
+        Object error,
+      ) {
+        logError(
+          'addJwtInvalidatedListener: native registration failed: $error',
+        );
+      });
+    }
+  }
+
+  /// Remove a JWT invalidated listener that has been previously added.
+  void removeJwtInvalidatedListener(OnUserJwtInvalidatedListener listener) {
+    _jwtInvalidatedListeners.remove(listener);
+  }
+
   Future<void> lifecycleInit() async {
     return await _channel.invokeMethod("OneSignal#lifecycleInit");
   }
 
   // Private function that gets called by ObjC/Java
-  Future<Null> _handleMethod(MethodCall call) async {
+  Future<dynamic> _handleMethod(MethodCall call) async {
     if (call.method == 'OneSignal#onUserStateChange') {
       this._onUserStateChange(
         OSUserChangedState(call.arguments.cast<String, dynamic>()),
       );
+    } else if (call.method == 'OneSignal#onUserJwtInvalidated') {
+      this._onUserJwtInvalidated(
+        OSUserJwtInvalidatedEvent(call.arguments.cast<String, dynamic>()),
+      );
     }
     return null;
+  }
+
+  void _onUserJwtInvalidated(OSUserJwtInvalidatedEvent event) {
+    for (var listener in List.of(_jwtInvalidatedListeners)) {
+      try {
+        listener(event);
+      } catch (error, stackTrace) {
+        Zone.current.handleUncaughtError(error, stackTrace);
+      }
+    }
   }
 
   void _onUserStateChange(OSUserChangedState stateChanges) async {
