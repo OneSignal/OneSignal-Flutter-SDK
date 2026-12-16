@@ -230,6 +230,11 @@ class OneSignalApiService {
         final json = jsonDecode(response.body) as Map<String, dynamic>;
         return UserData.fromJson(json);
       }
+      if (signed && response.statusCode == 404) {
+        // Create User is still held; the User observer fetches once it lands.
+        LogService.info('Fetch user by $lookup: not created yet');
+        return null;
+      }
       LogService.error('Fetch user by $lookup returned ${response.statusCode}');
       return null;
     } catch (e) {

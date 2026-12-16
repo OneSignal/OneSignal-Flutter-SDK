@@ -105,7 +105,7 @@ Use **Provider** for dependency injection and **ChangeNotifier** for reactive st
 - `PreferencesService` wraps `SharedPreferences`
 - In-memory lists use `List<MapEntry<String, String>>` for triggers, aliases, tags
 - Triggers list (`triggersList`) is NOT persisted to `SharedPreferences`
-- After fetching the user from the REST API, merge results into existing in-memory lists (`_mergePairs` for tag/alias maps, `_mergeUnique` for emails/SMS) so locally-added entries that have not yet round-tripped through the API are preserved. A same-user login and Update User JWT for the logged-in user call `fetchUserDataFromApi(replace: true)`, which replaces the aliases, tags, emails and SMS lists with the response.
+- After fetching the user from the REST API, merge results into existing in-memory lists (`_mergePairs` for tag/alias maps, `_mergeUnique` for emails/SMS) so locally-added entries that have not yet round-tripped through the API are preserved. Refetches merge too: writes held while the JWT was invalid can still be queued when the GET returns, and replacing would drop them until the next login.
 
 ### SDK State Restoration
 
@@ -165,8 +165,8 @@ The JWT invalidated listener only logs `JWT invalidated: {externalId}` and clear
 ### Identity Verification
 - Login and Update User JWT both use `UserJwtDialog` (External User Id plus a multi-line JWT field). The login JWT is optional; a blank one is passed as null.
 - Login writes the external ID and JWT to `PreferencesService` before calling `OneSignal.login`, because the User observer can fire before login returns and its fetch reads them back. If login throws, the previous values are restored.
-- A same-user login gets no User observer event (native emits no user change), so it caches the JWT if one was given, resets the language picker, and fetches with replace only if the user has a OneSignal ID; otherwise it clears the loading state, since a signed GET for a user whose Create User is held just fails.
-- The JWT from Login and Update User JWT is cached in `PreferencesService` for the user fetch, which uses `GET /users/by/external_id/{id}` with `Authorization: Bearer` when a JWT is cached. Logout clears it; Update User JWT for the logged-in user refetches, unless the user has no OneSignal ID yet (a login whose Create User was held on a 401), in which case it clears the loading state (a rejected different-user login otherwise leaves the spinner up, as no user change arrives) and the User observer fetches once native sends it.
+- A same-user login gets no User observer event (native emits no user change), so it caches the JWT if one was given, resets the language picker, and fetches.
+- The JWT from Login and Update User JWT is cached in `PreferencesService` for the user fetch, which uses `GET /users/by/external_id/{id}` with `Authorization: Bearer` when a JWT is cached. Logout clears it. A login with a JWT and Update User JWT for the logged-in user fetch right away: the signed lookup needs no OneSignal ID, so a returning user loads even when iOS sends no user change. A 404 from it (Create User still held) is logged as info, and the User observer fetches once native sends it. A JWT invalidation for the logged-in user clears the loading state, since no user change arrives until a new token is supplied.
 - Fetch failures go to the on-screen log via `LogService.error`, naming the lookup used (`external_id {id}` or `onesignal_id {id}`) and the status code or error. The bearer token is never logged.
 
 ---

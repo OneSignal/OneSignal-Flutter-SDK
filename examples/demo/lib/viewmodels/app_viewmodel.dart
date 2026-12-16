@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 
@@ -220,7 +222,12 @@ class AppViewModel extends ChangeNotifier {
     // sends it again.
     OneSignal.User.addJwtInvalidatedListener((event) {
       LogService.show('JWT invalidated: ${event.externalId}');
-      if (event.externalId == _prefs.externalUserId) _prefs.setJwt(null);
+      if (event.externalId != _prefs.externalUserId) return;
+      _prefs.setJwt(null);
+      // A login waiting on this user's token gets no user change until a new
+      // one is supplied.
+      _isLoading = false;
+      notifyListeners();
     });
 
     OneSignal.User.addObserver((state) {
@@ -253,7 +260,7 @@ class AppViewModel extends ChangeNotifier {
   // Fetch user data from API. Owns the isLoading toggle and uses a
   // request-sequence guard so stale results are dropped if a newer fetch
   // started before this one finishes.
-  Future<void> fetchUserDataFromApi({bool replace = false}) async {
+  Future<void> fetchUserDataFromApi() async {
     final requestId = ++_fetchSequence;
     _isLoading = true;
     notifyListeners();
@@ -282,17 +289,13 @@ class AppViewModel extends ChangeNotifier {
       // user who is no longer stored.
       if (_prefs.externalUserId != cachedExternalId) return;
 
-      if (replace) {
-        _aliasesList = userData.aliases.entries.toList();
-        _tagsList = userData.tags.entries.toList();
-        _emailsList = List.of(userData.emails);
-        _smsNumbersList = List.of(userData.smsNumbers);
-      } else {
-        _aliasesList = _mergePairs(_aliasesList, userData.aliases);
-        _tagsList = _mergePairs(_tagsList, userData.tags);
-        _emailsList = _mergeUnique(_emailsList, userData.emails);
-        _smsNumbersList = _mergeUnique(_smsNumbersList, userData.smsNumbers);
-      }
+      // Merge, not replace: writes held while the JWT was invalid can still be
+      // queued when this GET returns, and replacing would drop them from the
+      // lists until the next login.
+      _aliasesList = _mergePairs(_aliasesList, userData.aliases);
+      _tagsList = _mergePairs(_tagsList, userData.tags);
+      _emailsList = _mergeUnique(_emailsList, userData.emails);
+      _smsNumbersList = _mergeUnique(_smsNumbersList, userData.smsNumbers);
 
       if (userData.externalId != null) _externalUserId = userData.externalId;
     } catch (e) {
@@ -319,13 +322,7 @@ class AppViewModel extends ChangeNotifier {
         LogService.error('Login error: $e');
         return;
       }
-      // A held Create User leaves no OneSignal ID, and a signed GET for it fails.
-      if (await OneSignal.User.getOnesignalId() != null) {
-        await fetchUserDataFromApi(replace: true);
-      } else {
-        _isLoading = false;
-        notifyListeners();
-      }
+      await fetchUserDataFromApi();
       return;
     }
 
@@ -355,6 +352,10 @@ class AppViewModel extends ChangeNotifier {
       await OneSignal.login(externalUserId, jwt);
       await _resetLanguagePicker();
       LogService.info('Logged in as: $externalUserId');
+      // The signed lookup needs no OneSignal ID, so a returning user loads now.
+      // iOS sends no user change when switching back to the last user it
+      // reported.
+      if (jwt != null) unawaited(fetchUserDataFromApi());
       // The User observer runs fetchUserDataFromApi once the new onesignalId
       // is assigned; that call clears _isLoading in its finally.
     } catch (e) {
@@ -409,15 +410,7 @@ class AppViewModel extends ChangeNotifier {
     // Only one token is cached, and it belongs to the logged-in user.
     if (externalUserId != _prefs.externalUserId) return;
     await _prefs.setJwt(token);
-    // A user whose Create User is still held has no OneSignal ID; the User
-    // observer fetches once native sends it. Until then nothing else clears
-    // the spinner a rejected different-user login left up.
-    if (await OneSignal.User.getOnesignalId() != null) {
-      await fetchUserDataFromApi(replace: true);
-    } else {
-      _isLoading = false;
-      notifyListeners();
-    }
+    await fetchUserDataFromApi();
   }
 
   // Language
