@@ -278,6 +278,9 @@ class AppViewModel extends ChangeNotifier {
       if (userData == null) return;
 
       if (_fetchSequence != requestId) return;
+      // Logout or a user switch while this was in flight; the result is for a
+      // user who is no longer stored.
+      if (_prefs.externalUserId != cachedExternalId) return;
 
       if (replace) {
         _aliasesList = userData.aliases.entries.toList();
@@ -291,10 +294,7 @@ class AppViewModel extends ChangeNotifier {
         _smsNumbersList = _mergeUnique(_smsNumbersList, userData.smsNumbers);
       }
 
-      if (userData.externalId != null) {
-        _externalUserId = userData.externalId;
-        await _prefs.setExternalUserId(userData.externalId);
-      }
+      if (userData.externalId != null) _externalUserId = userData.externalId;
     } catch (e) {
       debugPrint('fetchUserDataFromApi error: $e');
     } finally {
@@ -325,6 +325,11 @@ class AppViewModel extends ChangeNotifier {
 
     final previousExternalId = _prefs.externalUserId;
     final previousJwt = _prefs.jwt;
+    final previousAliases = _aliasesList;
+    final previousEmails = _emailsList;
+    final previousSmsNumbers = _smsNumbersList;
+    final previousTags = _tagsList;
+    final previousTriggers = _triggersList;
     // Drops an in-flight fetch so it can't restore the previous user.
     _fetchSequence++;
     _aliasesList = [];
@@ -348,9 +353,16 @@ class AppViewModel extends ChangeNotifier {
       // is assigned; that call clears _isLoading in its finally.
     } catch (e) {
       LogService.error('Login error: $e');
+      // Drops a fetch the User observer started during login.
+      _fetchSequence++;
       await _prefs.setExternalUserId(previousExternalId);
       await _prefs.setJwt(previousJwt);
       _externalUserId = previousExternalId;
+      _aliasesList = previousAliases;
+      _emailsList = previousEmails;
+      _smsNumbersList = previousSmsNumbers;
+      _tagsList = previousTags;
+      _triggersList = previousTriggers;
       _isLoading = false;
       notifyListeners();
     }
@@ -369,9 +381,10 @@ class AppViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await OneSignal.logout();
+      // Before the native call, so a fetch starting in this window sees no user.
       await _prefs.setExternalUserId(null);
       await _prefs.setJwt(null);
+      await OneSignal.logout();
       await _resetLanguagePicker();
       LogService.info('Logged out');
     } catch (e) {
