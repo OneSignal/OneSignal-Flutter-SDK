@@ -48,6 +48,7 @@ public class OneSignalPlugin extends FlutterMessengerResponder
         // #1138: pass the detaching engine's messenger so a background (FlutterFire)
         // engine detaching doesn't tear down the listener bound to the UI engine.
         OneSignalNotifications.getSharedInstance().onDetachedFromEngine(binding.getBinaryMessenger());
+        OneSignalUser.getSharedInstance().onDetachedFromEngine(binding.getBinaryMessenger());
     }
 
     @Override
@@ -100,7 +101,7 @@ public class OneSignalPlugin extends FlutterMessengerResponder
         else if (call.method.contentEquals("OneSignal#consentRequired")) this.setConsentRequired(call, result);
         else if (call.method.contentEquals("OneSignal#consentGiven")) this.setConsentGiven(call, result);
         else if (call.method.contentEquals("OneSignal#login")) this.login(call, result);
-        else if (call.method.contentEquals("OneSignal#loginWithJWT")) this.loginWithJWT(call, result);
+        else if (call.method.contentEquals("OneSignal#updateUserJwt")) this.updateUserJwt(call, result);
         else if (call.method.contentEquals("OneSignal#logout")) this.logout(call, result);
         else replyNotImplemented(result);
     }
@@ -124,13 +125,30 @@ public class OneSignalPlugin extends FlutterMessengerResponder
     }
 
     private void login(MethodCall call, Result result) {
-        OneSignal.login((String) call.argument("externalId"));
+        String externalId = call.argument("externalId");
+        String jwt = call.argument("jwt");
+        OneSignal.login(externalId, jwt);
+        if (isUsable(jwt)) {
+            OneSignalUser.getSharedInstance().clearPendingJwtInvalidated(externalId);
+        }
         replySuccess(result, null);
     }
 
-    private void loginWithJWT(MethodCall call, Result result) {
-        OneSignal.login((String) call.argument("externalId"), (String) call.argument("jwt"));
+    private void updateUserJwt(MethodCall call, Result result) {
+        String externalId = call.argument("externalId");
+        String token = call.argument("token");
+        if (!isUsable(externalId) || !isUsable(token)) {
+            replySuccess(result, null);
+            return;
+        }
+        OneSignal.updateUserJwt(externalId, token);
+        OneSignalUser.getSharedInstance().clearPendingJwtInvalidated(externalId);
         replySuccess(result, null);
+    }
+
+    // Native updateUserJwt drops a value containing a NUL. Dart sends null in place of such a login JWT.
+    private static boolean isUsable(String value) {
+        return value != null && !value.isEmpty() && value.indexOf('\0') < 0;
     }
 
     private void logout(MethodCall call, Result result) {

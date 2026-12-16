@@ -68,7 +68,7 @@ flutter_launcher_icons:
 - `ONESIGNAL_APP_ID` -- OneSignal app id. Optional; `main.dart` falls back to `1154c350-e715-4b71-a58b-1b84b6745baa` when unset or empty.
 - `ONESIGNAL_API_KEY` -- REST API key used by `OneSignalApiService` for Live Activity update/end and notification sends.
 - `ONESIGNAL_ANDROID_CHANNEL_ID` -- optional Android notification channel id used by the REST send paths.
-- `SHOW_JWT` -- gates the JWT UI per the shared guide's Configuration section. `lib/config.dart` reads it, but nothing uses it yet: the Flutter SDK has no `login(externalId, jwt)`, `updateUserJwt`, JWT invalidated listener, or composite login, so the demo builds none of that UI.
+- `SHOW_JWT` -- gates the JWT UI per the shared guide's Configuration section. `lib/config.dart` reads it, but the demo doesn't build the JWT UI yet.
 - `lib/config.dart` also holds `defaultAppId` and `resolveAppId()`. `AppViewModel.usesDefaultAppId` shows the App section's guidance banner only for the shared default app.
 
 ### Fonts

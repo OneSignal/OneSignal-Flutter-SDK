@@ -1,6 +1,8 @@
 package com.onesignal.flutter;
 
+import com.onesignal.IUserJwtInvalidatedListener;
 import com.onesignal.OneSignal;
+import com.onesignal.UserJwtInvalidatedEvent;
 import com.onesignal.debug.internal.logging.Logging;
 import com.onesignal.user.state.IUserStateObserver;
 import com.onesignal.user.state.UserChangedState;
@@ -8,11 +10,14 @@ import io.flutter.plugin.common.BinaryMessenger;
 import io.flutter.plugin.common.MethodCall;
 import io.flutter.plugin.common.MethodChannel.MethodCallHandler;
 import io.flutter.plugin.common.MethodChannel.Result;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import org.json.JSONException;
 
-public class OneSignalUser extends FlutterMessengerResponder implements MethodCallHandler, IUserStateObserver {
+public class OneSignalUser extends FlutterMessengerResponder
+        implements MethodCallHandler, IUserStateObserver, IUserJwtInvalidatedListener {
     private static OneSignalUser sharedInstance;
 
     public static OneSignalUser getSharedInstance() {
@@ -22,6 +27,13 @@ public class OneSignalUser extends FlutterMessengerResponder implements MethodCa
         return sharedInstance;
     }
 
+    // Native Android fires each invalidation once, unlike iOS which replays pending asks to new
+    // listeners. Kept until a token is stored so a hot restart or listener re-add still sees it.
+    private final LinkedHashSet<String> pendingJwtInvalidated = new LinkedHashSet<>();
+    private boolean jwtInvalidatedListenerRegistered;
+    // Guarded by pendingJwtInvalidated. A send to a detached engine is dropped, so skip it.
+    private boolean engineDetached;
+
     private OneSignalUser() {}
 
     static void registerWith(BinaryMessenger messenger) {
@@ -30,7 +42,21 @@ public class OneSignalUser extends FlutterMessengerResponder implements MethodCa
     }
 
     void onAttachedToActivity(BinaryMessenger activityMessenger) {
-        rebindChannelToEngine(activityMessenger, "OneSignal#user", this);
+        synchronized (pendingJwtInvalidated) {
+            boolean rebound = rebindChannelToEngine(activityMessenger, "OneSignal#user", this);
+            boolean wasDetached = engineDetached;
+            engineDetached = false;
+            // Dart may have subscribed before the channel moved to this engine, so that replay went nowhere.
+            if (rebound || wasDetached) sendPendingJwtInvalidated();
+        }
+    }
+
+    void onDetachedFromEngine(BinaryMessenger detachingMessenger) {
+        synchronized (pendingJwtInvalidated) {
+            // A background engine detaching leaves the bound UI engine live.
+            if (detachingMessenger != null && detachingMessenger != this.messenger) return;
+            engineDetached = true;
+        }
     }
 
     @Override
@@ -58,6 +84,8 @@ public class OneSignalUser extends FlutterMessengerResponder implements MethodCa
         else if (call.method.contentEquals("OneSignal#getTags")) this.getTags(call, result);
         else if (call.method.contentEquals("OneSignal#lifecycleInit")) this.lifecycleInit(result);
         else if (call.method.contentEquals("OneSignal#trackEvent")) this.trackEvent(call, result);
+        else if (call.method.contentEquals("OneSignal#addJwtInvalidatedListener"))
+            this.addJwtInvalidatedListener(result);
         else replyNotImplemented(result);
     }
 
@@ -70,6 +98,7 @@ public class OneSignalUser extends FlutterMessengerResponder implements MethodCa
     private void lifecycleInit(Result result) {
         OneSignal.getUser().removeObserver(this);
         OneSignal.getUser().addObserver(this);
+        registerJwtInvalidatedListener();
         replySuccess(result, null);
     }
 
@@ -187,5 +216,54 @@ public class OneSignalUser extends FlutterMessengerResponder implements MethodCa
                     "Encountered an error attempting to convert UserChangedState object to hash map:" + e.toString(),
                     null);
         }
+    }
+
+    private synchronized void registerJwtInvalidatedListener() {
+        if (jwtInvalidatedListenerRegistered) return;
+        try {
+            OneSignal.addUserJwtInvalidatedListener(this);
+        } catch (IllegalStateException e) {
+            // Native throws before init has started; lifecycleInit registers once it runs.
+            Logging.debug("JWT invalidated listener deferred until OneSignal is initialized", null);
+            return;
+        }
+        jwtInvalidatedListenerRegistered = true;
+    }
+
+    private void addJwtInvalidatedListener(Result result) {
+        registerJwtInvalidatedListener();
+        synchronized (pendingJwtInvalidated) {
+            sendPendingJwtInvalidated();
+        }
+        replySuccess(result, null);
+    }
+
+    void clearPendingJwtInvalidated(String externalId) {
+        if (externalId == null) return;
+        synchronized (pendingJwtInvalidated) {
+            pendingJwtInvalidated.remove(externalId);
+        }
+    }
+
+    @Override
+    public void onUserJwtInvalidated(UserJwtInvalidatedEvent event) {
+        String externalId = event.getExternalId();
+        synchronized (pendingJwtInvalidated) {
+            pendingJwtInvalidated.add(externalId);
+            sendJwtInvalidated(externalId);
+        }
+    }
+
+    private void sendPendingJwtInvalidated() {
+        for (String externalId : pendingJwtInvalidated) {
+            sendJwtInvalidated(externalId);
+        }
+    }
+
+    private void sendJwtInvalidated(String externalId) {
+        if (engineDetached) return;
+        HashMap<String, Object> hash = new HashMap<>();
+        hash.put("externalId", externalId);
+        invokeMethodOnUiThread("OneSignal#onUserJwtInvalidated", hash);
     }
 }

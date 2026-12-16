@@ -80,6 +80,8 @@
     [self initialize:call withResult:result];
   else if ([@"OneSignal#login" isEqualToString:call.method])
     [self login:call withResult:result];
+  else if ([@"OneSignal#updateUserJwt" isEqualToString:call.method])
+    [self updateUserJwt:call withResult:result];
   else if ([@"OneSignal#logout" isEqualToString:call.method])
     [self logout:call withResult:result];
   else if ([@"OneSignal#consentRequired" isEqualToString:call.method])
@@ -100,7 +102,20 @@
 #pragma mark Login Logout
 
 - (void)login:(FlutterMethodCall *)call withResult:(FlutterResult)result {
-  [OneSignal login:call.arguments[@"externalId"]];
+  NSString *externalId = call.arguments[@"externalId"];
+  id jwt = call.arguments[@"jwt"];
+  if ([jwt isKindOfClass:[NSString class]] && [jwt length] > 0) {
+    [OneSignal login:externalId withToken:jwt];
+  } else {
+    [OneSignal login:externalId];
+  }
+  result(nil);
+}
+
+- (void)updateUserJwt:(FlutterMethodCall *)call
+           withResult:(FlutterResult)result {
+  [OneSignal updateUserJwt:call.arguments[@"externalId"]
+                 withToken:call.arguments[@"token"]];
   result(nil);
 }
 
