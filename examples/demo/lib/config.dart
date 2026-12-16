@@ -15,7 +15,3 @@ String resolveAppId() {
   final appId = _env('ONESIGNAL_APP_ID') ?? '';
   return appId.isNotEmpty ? appId : defaultAppId;
 }
-
-/// Gates the JWT UI (build.md Configuration). Unused until the Flutter SDK
-/// exposes the JWT APIs.
-bool get showJwt => _env('SHOW_JWT') == 'true';
