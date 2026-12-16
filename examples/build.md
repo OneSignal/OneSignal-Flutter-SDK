@@ -105,7 +105,7 @@ Use **Provider** for dependency injection and **ChangeNotifier** for reactive st
 - `PreferencesService` wraps `SharedPreferences`
 - In-memory lists use `List<MapEntry<String, String>>` for triggers, aliases, tags
 - Triggers list (`triggersList`) is NOT persisted to `SharedPreferences`
-- After fetching the user from the REST API, merge results into existing in-memory lists (`_mergePairs` for tag/alias maps, `_mergeUnique` for emails/SMS) so locally-added entries that have not yet round-tripped through the API are preserved. Refetches merge too: writes held while the JWT was invalid can still be queued when the GET returns, and replacing would drop them until the next login.
+- After fetching the user from the REST API, merge results into existing in-memory lists (`_mergePairs` for tag/alias maps, `_mergeUnique` for emails/SMS) so locally-added entries that have not yet round-tripped through the API are preserved. Refetches merge too: writes held while the JWT was invalid can still be queued when the GET returns, and replacing would drop them until the next login. A server value wins for an existing key, and a refetch never drops a row the server stopped returning; a switch to another user clears the lists first.
 
 ### SDK State Restoration
 
@@ -165,8 +165,10 @@ The JWT invalidated listener only logs `JWT invalidated: {externalId}` and clear
 ### Identity Verification
 - Login and Update User JWT both use `UserJwtDialog` (External User Id plus a multi-line JWT field). The login JWT is optional; a blank one is passed as null.
 - Login writes the external ID and JWT to `PreferencesService` before calling `OneSignal.login`, because the User observer can fire before login returns and its fetch reads them back. If login throws, the previous values are restored.
-- A same-user login gets no User observer event (native emits no user change), so it caches the JWT if one was given, resets the language picker, and fetches.
-- The JWT from Login and Update User JWT is cached in `PreferencesService` for the user fetch, which uses `GET /users/by/external_id/{id}` with `Authorization: Bearer` when a JWT is cached. Logout clears it. A login with a JWT and Update User JWT for the logged-in user fetch right away: the signed lookup needs no OneSignal ID, so a returning user loads even when iOS sends no user change. A 404 from it (Create User still held) is logged as info, and the User observer fetches once native sends it. A JWT invalidation for the logged-in user clears the loading state, since no user change arrives until a new token is supplied.
+- Every login, Update User JWT for the logged-in user, the User observer and the initial load call `fetchUserDataFromApi`, the only place that sets and clears the loading state. A same-user login without a JWT keeps the cached one, as native keeps its token. The fetch skips the GET when native's external ID differs from the cached one (without privacy consent native ignores `login`), and when there is no JWT and no OneSignal ID yet.
+- The User observer refetches only when the (OneSignal ID, external ID) pair changes. Logout and a switch to another user forget the last pair, since native can report the same pair again for the next login (Android replaces the user on logout without a user change).
+- The JWT from Login and Update User JWT is cached in `PreferencesService` for the user fetch, which uses `GET /users/by/external_id/{id}` with `Authorization: Bearer` when a JWT is cached. Logout clears it. The signed lookup needs no OneSignal ID, so a returning user with a JWT loads even when iOS sends no user change. A 404 from it (Create User still held) is logged as info, and the User observer fetches once native sends it.
+- An email or SMS removed right after a login with a JWT, before native has fetched the user, can still be on the server: the signed GET can list it before native's subscription store has it, and native skips removing a subscription it does not have. A refetch cannot tell this apart from a normal remove the server has not processed yet.
 - Fetch failures go to the on-screen log via `LogService.error`, naming the lookup used (`external_id {id}` or `onesignal_id {id}`) and the status code or error. The bearer token is never logged.
 
 ---
