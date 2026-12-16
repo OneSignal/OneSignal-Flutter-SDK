@@ -68,7 +68,7 @@ flutter_launcher_icons:
 - `ONESIGNAL_APP_ID` -- OneSignal app id. Optional; `main.dart` falls back to `1154c350-e715-4b71-a58b-1b84b6745baa` when unset or empty.
 - `ONESIGNAL_API_KEY` -- REST API key used by `OneSignalApiService` for Live Activity update/end and notification sends.
 - `ONESIGNAL_ANDROID_CHANNEL_ID` -- optional Android notification channel id used by the REST send paths.
-- `SHOW_JWT` -- gates the JWT UI per the shared guide's Configuration section. `lib/config.dart` reads it, but the demo doesn't build the JWT UI yet.
+- The JWT UI (the Login dialog's JWT field, Update User JWT) always shows; this demo has no `SHOW_JWT` flag. Login With Profile isn't available yet.
 - `lib/config.dart` also holds `defaultAppId` and `resolveAppId()`. `AppViewModel.usesDefaultAppId` shows the App section's guidance banner only for the shared default app.
 
 ### Fonts
@@ -105,7 +105,7 @@ Use **Provider** for dependency injection and **ChangeNotifier** for reactive st
 - `PreferencesService` wraps `SharedPreferences`
 - In-memory lists use `List<MapEntry<String, String>>` for triggers, aliases, tags
 - Triggers list (`triggersList`) is NOT persisted to `SharedPreferences`
-- After fetching the user from the REST API, merge results into existing in-memory lists (`_mergePairs` for tag/alias maps, `_mergeUnique` for emails/SMS) so locally-added entries that have not yet round-tripped through the API are preserved.
+- After fetching the user from the REST API, merge results into existing in-memory lists (`_mergePairs` for tag/alias maps, `_mergeUnique` for emails/SMS) so locally-added entries that have not yet round-tripped through the API are preserved. Refetches merge too: writes held while the JWT was invalid can still be queued when the GET returns, and replacing would drop them until the next login. A server value wins for an existing key, and a refetch never drops a row the server stopped returning; a switch to another user clears the lists first.
 
 ### SDK State Restoration
 
@@ -144,11 +144,11 @@ _iamPaused = _prefs.iamPaused;
 _locationShared = _prefs.locationShared;
 
 if (_externalUserId != null) {
-  OneSignal.login(_externalUserId!);
+  OneSignal.login(_externalUserId!, _prefs.jwt);
 }
 ```
 
-The cached `externalUserId` is the only value that drives an SDK call inside `loadInitialState()` -- it triggers `OneSignal.login(...)` so the SDK identity matches the persisted UI state. Push subscription id, opted-in flag, token, and permission are then read from the live SDK state, and the OneSignal ID is fetched via `OneSignal.User.getOnesignalId()`.
+The cached `externalUserId` (with the cached JWT, if any) is the only value that drives an SDK call inside `loadInitialState()` -- it triggers `OneSignal.login(...)` so the SDK identity matches the persisted UI state. Push subscription id, opted-in flag, token, and permission are then read from the live SDK state, and the OneSignal ID is fetched via `OneSignal.User.getOnesignalId()`.
 
 ### Observers
 
@@ -157,7 +157,19 @@ Register in `AppViewModel`:
 OneSignal.User.pushSubscription.addObserver(...)
 OneSignal.Notifications.addPermissionObserver(...)
 OneSignal.User.addObserver(...)
+OneSignal.User.addJwtInvalidatedListener(...)
 ```
+
+The JWT invalidated listener only logs `JWT invalidated: {externalId}` and clears the cached JWT for the logged-in user; the tester recovers with Update User JWT.
+
+### Identity Verification
+- Login and Update User JWT both use `UserJwtDialog` (External User Id plus a multi-line JWT field). The login JWT is optional; a blank one is passed as null.
+- Login writes the external ID and JWT to `PreferencesService` before calling `OneSignal.login`, because the User observer can fire before login returns and its fetch reads them back. If login throws, the previous values are restored.
+- Every login, Update User JWT for the logged-in user, the User observer and the initial load call `fetchUserDataFromApi`, the only place that sets and clears the loading state. A same-user login without a JWT keeps the cached one, as native keeps its token. The fetch skips the GET when native's external ID differs from the cached one (without privacy consent native ignores `login`), and when there is no JWT and no OneSignal ID yet.
+- The User observer refetches only when the (OneSignal ID, external ID) pair changes. Logout and a switch to another user forget the last pair, since native can report the same pair again for the next login (Android replaces the user on logout without a user change).
+- The JWT from Login and Update User JWT is cached in `PreferencesService` for the user fetch, which uses `GET /users/by/external_id/{id}` with `Authorization: Bearer` when a JWT is cached. Logout clears it. The signed lookup needs no OneSignal ID, so a returning user with a JWT loads even when iOS sends no user change. A 404 from it (Create User still held) is logged as info, and the User observer fetches once native sends it.
+- An email or SMS removed right after a login with a JWT, before native has fetched the user, can still be on the server: the signed GET can list it before native's subscription store has it, and native skips removing a subscription it does not have. A refetch cannot tell this apart from a normal remove the server has not processed yet.
+- Fetch failures go to the on-screen log via `LogService.error`, naming the lookup used (`external_id {id}` or `onesignal_id {id}`) and the status code or error. The bearer token is never logged.
 
 ---
 
@@ -174,7 +186,7 @@ OneSignal.User.addObserver(...)
 - The Push section shows a read-only **Status** row above the **Opted In** toggle: `Subscribed` when `pushSubscription.optedIn` is true, notification permission is granted, and a push token is present; otherwise `Unsubscribed`. `AppViewModel.isPushSubscribed` derives this from the push subscription and permission observers.
 
 ### Language
-- The User section has a **Language** dropdown (`Device Default` plus the shared language list) after External ID. The selection is cached in `PreferencesService`. Login and logout reset the picker to `Device Default` locally (clear the cached value and UI state) without calling `OneSignal.User.setLanguage`, since `''` would send the device language and overwrite the user's backend value.
+- The User section has a **Language** dropdown (`Device Default` plus the shared language list) after External ID. The selection is cached in `PreferencesService`. Logout and every login (same user or different) reset the picker to `Device Default` locally (clear the cached value and UI state) without calling `OneSignal.User.setLanguage`, since `''` would send the device language and overwrite the user's backend value.
 - Selecting `Device Default` in the picker calls `OneSignal.User.setLanguage('')`, which the native SDK resolves to the device language.
 - `DropdownButton` sizes itself to its widest option, so set `alignment: AlignmentDirectional.centerEnd` to keep the selected value next to the arrow, and `menuMaxHeight` so the open menu doesn't cover the screen.
 

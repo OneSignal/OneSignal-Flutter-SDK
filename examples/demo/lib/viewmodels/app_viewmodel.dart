@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 
 import '../config.dart';
 import '../models/in_app_message_type.dart';
 import '../models/notification_type.dart';
+import '../models/user_data.dart';
 import '../services/log_service.dart';
 import '../services/onesignal_api_service.dart';
 import '../services/preferences_service.dart';
@@ -166,7 +169,7 @@ class AppViewModel extends ChangeNotifier {
     _language = _prefs.language;
 
     if (_externalUserId != null) {
-      OneSignal.login(_externalUserId!);
+      OneSignal.login(_externalUserId!, _prefs.jwt);
     }
 
     _pushSubscriptionId = OneSignal.User.pushSubscription.id;
@@ -181,9 +184,6 @@ class AppViewModel extends ChangeNotifier {
 
     notifyListeners();
 
-    if (onesignalId == null) return;
-
-    // fetchUserDataFromApi owns _isLoading + notifyListeners.
     await fetchUserDataFromApi();
   }
 
@@ -214,6 +214,15 @@ class AppViewModel extends ChangeNotifier {
       notifyListeners();
     });
 
+    // The tester recovers with Update User JWT. Native has already dropped the
+    // token, so drop the cached copy too; otherwise the next launch's login
+    // sends it again.
+    OneSignal.User.addJwtInvalidatedListener((event) {
+      LogService.show('JWT invalidated: ${event.externalId}');
+      if (event.externalId != _prefs.externalUserId) return;
+      _prefs.setJwt(null);
+    });
+
     OneSignal.User.addObserver((state) {
       final nextOnesignalId = state.current.onesignalId;
       LogService.show(
@@ -232,43 +241,62 @@ class AppViewModel extends ChangeNotifier {
       notifyListeners();
 
       if (!identityChanged) return;
-
-      // Drive the post-login fetch from the observer so it runs only once the
-      // SDK has actually assigned a new onesignalId. Logout clears it to null;
-      // skip the fetch in that case (logoutUser already clears local lists).
-      if (nextOnesignalId == null) return;
-      fetchUserDataFromApi();
+      unawaited(fetchUserDataFromApi());
     });
   }
 
-  // Fetch user data from API. Owns the isLoading toggle and uses a
-  // request-sequence guard so stale results are dropped if a newer fetch
-  // started before this one finishes.
+  // Every caller ends here, so this alone sets and clears _isLoading. A
+  // request-sequence guard drops results a newer fetch has superseded.
   Future<void> fetchUserDataFromApi() async {
     final requestId = ++_fetchSequence;
     _isLoading = true;
     notifyListeners();
 
     try {
-      final onesignalId = await OneSignal.User.getOnesignalId();
-      if (onesignalId == null) return;
-
-      final userData = await _apiService.fetchUser(onesignalId);
+      final cachedExternalId = _prefs.externalUserId;
+      final native = await OneSignal.User.getExternalId();
+      final nativeExternalId = (native == null || native.isEmpty)
+          ? null
+          : native;
+      if (nativeExternalId != cachedExternalId) {
+        // Without privacy consent native ignores login, so it can still be on
+        // another user.
+        LogService.info(
+          'Fetch user skipped: SDK user is ${nativeExternalId ?? 'anonymous'}',
+        );
+        return;
+      }
+      // Signed when the cached user has a JWT, as Identity Verification apps
+      // require; otherwise native's OneSignal ID once the backend has assigned
+      // one. Without either, the User observer calls this again.
+      final jwt = cachedExternalId != null ? _prefs.jwt : null;
+      final UserData? userData;
+      if (cachedExternalId != null && jwt != null) {
+        userData = await _apiService.fetchUser(
+          externalId: cachedExternalId,
+          jwt: jwt,
+        );
+      } else {
+        final onesignalId = await OneSignal.User.getOnesignalId();
+        if (onesignalId == null || _fetchSequence != requestId) return;
+        userData = await _apiService.fetchUser(onesignalId: onesignalId);
+      }
       if (userData == null) return;
 
       if (_fetchSequence != requestId) return;
+      // Logout or a user switch while this was in flight; the result is for a
+      // user who is no longer stored.
+      if (_prefs.externalUserId != cachedExternalId) return;
 
+      // Merge, not replace: writes held while the JWT was invalid can still be
+      // queued when this GET returns, and replacing would drop them from the
+      // lists until the next login.
       _aliasesList = _mergePairs(_aliasesList, userData.aliases);
       _tagsList = _mergePairs(_tagsList, userData.tags);
       _emailsList = _mergeUnique(_emailsList, userData.emails);
       _smsNumbersList = _mergeUnique(_smsNumbersList, userData.smsNumbers);
-
-      if (userData.externalId != null) {
-        _externalUserId = userData.externalId;
-        await _prefs.setExternalUserId(userData.externalId);
-      }
     } catch (e) {
-      debugPrint('fetchUserDataFromApi error: $e');
+      LogService.error('Fetch user data error: $e');
     } finally {
       if (_fetchSequence == requestId) {
         _isLoading = false;
@@ -278,47 +306,100 @@ class AppViewModel extends ChangeNotifier {
   }
 
   // Login / Logout
-  Future<void> loginUser(String externalUserId) async {
+  Future<void> loginUser(String externalUserId, [String? jwt]) async {
+    final previousExternalId = _prefs.externalUserId;
+    final previousJwt = _prefs.jwt;
+    final previousAliases = _aliasesList;
+    final previousEmails = _emailsList;
+    final previousSmsNumbers = _smsNumbersList;
+    final previousTags = _tagsList;
+    final previousTriggers = _triggersList;
+    final switching = externalUserId != previousExternalId;
+    if (switching) {
+      // Drops an in-flight fetch so it can't restore the previous user.
+      _fetchSequence++;
+      _resetUserState();
+      _externalUserId = externalUserId;
+      notifyListeners();
+    }
+
+    try {
+      // fetchUserDataFromApi reads these back, and the User observer can fire
+      // before login returns.
+      if (switching) await _prefs.setExternalUserId(externalUserId);
+      // A same-user login with no token keeps native's token, so the cache
+      // keeps its copy too.
+      if (jwt != null || switching) await _prefs.setJwt(jwt);
+      await OneSignal.login(externalUserId, jwt);
+      await _resetLanguagePicker();
+      LogService.info('Logged in as: $externalUserId');
+    } catch (e) {
+      LogService.error('Login error: $e');
+      // Drops a fetch the User observer started during login.
+      _fetchSequence++;
+      await _prefs.setExternalUserId(previousExternalId);
+      await _prefs.setJwt(previousJwt);
+      _externalUserId = previousExternalId;
+      _aliasesList = previousAliases;
+      _emailsList = previousEmails;
+      _smsNumbersList = previousSmsNumbers;
+      _tagsList = previousTags;
+      _triggersList = previousTriggers;
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+    // The signed lookup needs no OneSignal ID, and iOS sends no user change
+    // when switching back to the last user it reported. Without a lookup yet,
+    // the User observer fetches.
+    await fetchUserDataFromApi();
+  }
+
+  // The observer refetches only when the identity pair changes, and native may
+  // report the same pair again for the next user (Android replaces the model
+  // on logout without a user change), so forget it here.
+  void _resetUserState() {
+    _observedOnesignalId = null;
+    _observedExternalId = null;
     _aliasesList = [];
     _emailsList = [];
     _smsNumbersList = [];
     _tagsList = [];
     _triggersList = [];
-    _externalUserId = externalUserId;
-    _isLoading = true;
-    notifyListeners();
-
-    try {
-      await OneSignal.login(externalUserId);
-      await _prefs.setExternalUserId(externalUserId);
-      await _resetLanguagePicker();
-      LogService.info('Logged in as: $externalUserId');
-      // The User observer runs fetchUserDataFromApi once the new onesignalId
-      // is assigned; that call clears _isLoading in its finally.
-    } catch (e) {
-      LogService.error('Login error: $e');
-      _isLoading = false;
-      notifyListeners();
-    }
   }
 
   Future<void> logoutUser() async {
+    // Drops an in-flight fetch so it can't restore the logged-out user.
+    _fetchSequence++;
+    _isLoading = false;
     _externalUserId = null;
-    _aliasesList = [];
-    _emailsList = [];
-    _smsNumbersList = [];
-    _tagsList = [];
-    _triggersList = [];
+    _resetUserState();
     notifyListeners();
 
     try {
-      await OneSignal.logout();
+      // Before the native call, so a fetch starting in this window sees no user.
       await _prefs.setExternalUserId(null);
+      await _prefs.setJwt(null);
+      await OneSignal.logout();
       await _resetLanguagePicker();
       LogService.info('Logged out');
     } catch (e) {
       LogService.error('Logout error: $e');
     }
+  }
+
+  Future<void> updateUserJwt(String externalUserId, String token) async {
+    try {
+      await OneSignal.updateUserJwt(externalUserId, token);
+    } catch (e) {
+      LogService.error('Update user JWT error: $e');
+      return;
+    }
+    LogService.info('Updated JWT for: $externalUserId');
+    // Only one token is cached, and it belongs to the logged-in user.
+    if (externalUserId != _prefs.externalUserId) return;
+    await _prefs.setJwt(token);
+    await fetchUserDataFromApi();
   }
 
   // Language

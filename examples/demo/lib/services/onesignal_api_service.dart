@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../models/notification_type.dart';
 import '../models/user_data.dart';
+import 'log_service.dart';
 
 const String _defaultAndroidChannelId = 'b3b015d9-c050-4042-8548-dcc34aa44aa4';
 
@@ -201,23 +202,43 @@ class OneSignalApiService {
     }
   }
 
-  Future<UserData?> fetchUser(String onesignalId) async {
+  /// A [jwt] selects the signed external_id lookup that Identity
+  /// Verification apps require.
+  Future<UserData?> fetchUser({
+    String? onesignalId,
+    String? externalId,
+    String? jwt,
+  }) async {
+    final signed = externalId != null && jwt != null;
+    final lookup = signed
+        ? 'external_id $externalId'
+        : 'onesignal_id $onesignalId';
     try {
-      final url =
-          'https://api.onesignal.com/apps/$_appId/users/by/onesignal_id/$onesignalId';
+      final base = 'https://api.onesignal.com/apps/$_appId/users/by';
+      final url = signed
+          ? '$base/external_id/${Uri.encodeComponent(externalId)}'
+          : '$base/onesignal_id/$onesignalId';
       final response = await http.get(
         Uri.parse(url),
-        headers: {'Accept': 'application/json'},
+        headers: {
+          'Accept': 'application/json',
+          if (signed) 'Authorization': 'Bearer $jwt',
+        },
       );
 
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body) as Map<String, dynamic>;
         return UserData.fromJson(json);
       }
-      debugPrint('Fetch user returned ${response.statusCode}');
+      if (signed && response.statusCode == 404) {
+        // Create User is still held; the User observer fetches once it lands.
+        LogService.info('Fetch user by $lookup: not created yet');
+        return null;
+      }
+      LogService.error('Fetch user by $lookup returned ${response.statusCode}');
       return null;
     } catch (e) {
-      debugPrint('Fetch user error: $e');
+      LogService.error('Fetch user by $lookup error: $e');
       return null;
     }
   }
