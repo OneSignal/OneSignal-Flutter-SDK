@@ -28,7 +28,7 @@ SHOW_JWT=false
 - `ONESIGNAL_APP_ID`: optional. Defaults to the shared demo app.
 - `ONESIGNAL_API_KEY`: REST API key, used to update and end live activities. Sending notifications from the demo doesn't need it.
 - `ONESIGNAL_ANDROID_CHANNEL_ID`: optional Android notification channel for the sound test notification. Falls back to a built-in default channel.
-- `SHOW_JWT`: reserved for the JWT UI (login JWT, Update User JWT, Login With Profile). It has no effect until the Flutter SDK exposes those APIs.
+- `SHOW_JWT`: reserved for the JWT UI (login JWT, Update User JWT, Login With Profile). It has no effect until the demo builds that UI.
 
 Older checkouts kept `.env` in the demo root; move it to `env/.env`, since the root file is no longer read.
 
