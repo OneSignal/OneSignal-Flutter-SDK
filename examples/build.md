@@ -165,8 +165,9 @@ The JWT invalidated listener only logs `JWT invalidated: {externalId}` and clear
 ### Identity Verification
 - Login and Update User JWT both use `UserJwtDialog` (External User Id plus a multi-line JWT field). The login JWT is optional; a blank one is passed as null.
 - Login writes the external ID and JWT to `PreferencesService` before calling `OneSignal.login`, because the User observer can fire before login returns and its fetch reads them back. If login throws, the previous values are restored.
-- A same-user login gets no User observer event (native emits no user change), so it caches the JWT if one was given, resets the language picker, and fetches with replace.
-- The JWT from Login and Update User JWT is cached in `PreferencesService` for the user fetch, which uses `GET /users/by/external_id/{id}` with `Authorization: Bearer` when a JWT is cached. Logout clears it; Update User JWT for the logged-in user refetches, unless the user has no OneSignal ID yet (a login whose Create User was held on a 401), in which case the User observer fetches once native sends it.
+- A same-user login gets no User observer event (native emits no user change), so it caches the JWT if one was given, resets the language picker, and fetches with replace only if the user has a OneSignal ID; otherwise it clears the loading state, since a signed GET for a user whose Create User is held just fails.
+- The JWT from Login and Update User JWT is cached in `PreferencesService` for the user fetch, which uses `GET /users/by/external_id/{id}` with `Authorization: Bearer` when a JWT is cached. Logout clears it; Update User JWT for the logged-in user refetches, unless the user has no OneSignal ID yet (a login whose Create User was held on a 401), in which case it clears the loading state (a rejected different-user login otherwise leaves the spinner up, as no user change arrives) and the User observer fetches once native sends it.
+- Fetch failures go to the on-screen log via `LogService.error`, naming the lookup used (`external_id {id}` or `onesignal_id {id}`) and the status code or error. The bearer token is never logged.
 
 ---
 
@@ -183,7 +184,7 @@ The JWT invalidated listener only logs `JWT invalidated: {externalId}` and clear
 - The Push section shows a read-only **Status** row above the **Opted In** toggle: `Subscribed` when `pushSubscription.optedIn` is true, notification permission is granted, and a push token is present; otherwise `Unsubscribed`. `AppViewModel.isPushSubscribed` derives this from the push subscription and permission observers.
 
 ### Language
-- The User section has a **Language** dropdown (`Device Default` plus the shared language list) after External ID. The selection is cached in `PreferencesService`. Logout and logging in as a different user reset the picker to `Device Default` locally (clear the cached value and UI state) without calling `OneSignal.User.setLanguage`, since `''` would send the device language and overwrite the user's backend value. Logging in again as the same user keeps the picker.
+- The User section has a **Language** dropdown (`Device Default` plus the shared language list) after External ID. The selection is cached in `PreferencesService`. Logout and every login (same user or different) reset the picker to `Device Default` locally (clear the cached value and UI state) without calling `OneSignal.User.setLanguage`, since `''` would send the device language and overwrite the user's backend value.
 - Selecting `Device Default` in the picker calls `OneSignal.User.setLanguage('')`, which the native SDK resolves to the device language.
 - `DropdownButton` sizes itself to its widest option, so set `alignment: AlignmentDirectional.centerEnd` to keep the selected value next to the arrow, and `menuMaxHeight` so the open menu doesn't cover the screen.
 

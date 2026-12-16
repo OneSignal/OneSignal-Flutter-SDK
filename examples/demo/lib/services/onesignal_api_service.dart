@@ -209,9 +209,12 @@ class OneSignalApiService {
     String? externalId,
     String? jwt,
   }) async {
+    final signed = externalId != null && jwt != null;
+    final lookup = signed
+        ? 'external_id $externalId'
+        : 'onesignal_id $onesignalId';
     try {
       final base = 'https://api.onesignal.com/apps/$_appId/users/by';
-      final signed = externalId != null && jwt != null;
       final url = signed
           ? '$base/external_id/${Uri.encodeComponent(externalId)}'
           : '$base/onesignal_id/$onesignalId';
@@ -227,12 +230,10 @@ class OneSignalApiService {
         final json = jsonDecode(response.body) as Map<String, dynamic>;
         return UserData.fromJson(json);
       }
-      LogService.error(
-        'Fetch user by ${signed ? 'external_id' : 'onesignal_id'} returned ${response.statusCode}',
-      );
+      LogService.error('Fetch user by $lookup returned ${response.statusCode}');
       return null;
     } catch (e) {
-      debugPrint('Fetch user error: $e');
+      LogService.error('Fetch user by $lookup error: $e');
       return null;
     }
   }

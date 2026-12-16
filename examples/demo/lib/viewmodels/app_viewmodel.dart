@@ -296,7 +296,7 @@ class AppViewModel extends ChangeNotifier {
 
       if (userData.externalId != null) _externalUserId = userData.externalId;
     } catch (e) {
-      debugPrint('fetchUserDataFromApi error: $e');
+      LogService.error('Fetch user data error: $e');
     } finally {
       if (_fetchSequence == requestId) {
         _isLoading = false;
@@ -319,7 +319,13 @@ class AppViewModel extends ChangeNotifier {
         LogService.error('Login error: $e');
         return;
       }
-      await fetchUserDataFromApi(replace: true);
+      // A held Create User leaves no OneSignal ID, and a signed GET for it fails.
+      if (await OneSignal.User.getOnesignalId() != null) {
+        await fetchUserDataFromApi(replace: true);
+      } else {
+        _isLoading = false;
+        notifyListeners();
+      }
       return;
     }
 
@@ -404,9 +410,13 @@ class AppViewModel extends ChangeNotifier {
     if (externalUserId != _prefs.externalUserId) return;
     await _prefs.setJwt(token);
     // A user whose Create User is still held has no OneSignal ID; the User
-    // observer fetches once native sends it.
+    // observer fetches once native sends it. Until then nothing else clears
+    // the spinner a rejected different-user login left up.
     if (await OneSignal.User.getOnesignalId() != null) {
       await fetchUserDataFromApi(replace: true);
+    } else {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 
