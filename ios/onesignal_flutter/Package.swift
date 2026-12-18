@@ -36,7 +36,7 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
-        .package(url: "https://github.com/OneSignal/OneSignal-XCFramework", exact: "5.9.0"),
+        .package(url: "https://github.com/OneSignal/OneSignal-XCFramework", exact: "5.9.1"),
     ],
     targets: [
         .target(
