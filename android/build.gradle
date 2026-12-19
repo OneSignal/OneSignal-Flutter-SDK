@@ -1,5 +1,5 @@
 group 'com.onesignal.flutter'
-version '5.9.0'
+version '5.9.1'
 
 def safeEnvFlagGet(prop) {
     def value = System.getenv(prop)
@@ -7,7 +7,7 @@ def safeEnvFlagGet(prop) {
     return normalizedValue != null && (normalizedValue.equalsIgnoreCase('true') || normalizedValue == '1')
 }
 
-def oneSignalVersion = '5.11.1'
+def oneSignalVersion = '5.11.2'
 def oneSignalDisableLocation = safeEnvFlagGet('ONESIGNAL_DISABLE_LOCATION')
 def oneSignalDisableInAppMessages = safeEnvFlagGet('ONESIGNAL_DISABLE_IN_APP_MESSAGES')
 
