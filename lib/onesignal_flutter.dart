@@ -96,7 +96,7 @@ class OneSignal {
     });
   }
 
-  // Native treats a value containing a NUL as missing and stores nothing.
+  // Android native ignores a value containing a NUL; iOS native would store it.
   static bool _isMissingJwtArg(String value, String api) {
     if (value.contains('\u0000')) {
       logError('$api contains a NUL');
