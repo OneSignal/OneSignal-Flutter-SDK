@@ -44,7 +44,7 @@ class OSUserChangedState extends JSONStringRepresentable {
 }
 
 /// Fired when the SDK needs a JWT for [externalId], because the current one
-/// was rejected or expired, or on iOS because a login gave none.
+/// was rejected or expired, or a login gave none.
 class OSUserJwtInvalidatedEvent extends JSONStringRepresentable {
   late String externalId;
 
@@ -248,7 +248,7 @@ class OneSignalUser {
   }
 
   /// Add a listener that fires when the SDK needs a JWT for a user, because the
-  /// current one was rejected or expired, or on iOS because a login gave none.
+  /// current one was rejected or expired, or a login gave none.
   /// Only fires when Identity Verification is enabled for the app.
   ///
   /// Fetch a fresh JWT for the event's `externalId` from your backend and pass

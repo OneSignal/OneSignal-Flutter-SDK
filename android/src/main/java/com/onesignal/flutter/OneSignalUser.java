@@ -11,7 +11,6 @@ import io.flutter.plugin.common.MethodCall;
 import io.flutter.plugin.common.MethodChannel.MethodCallHandler;
 import io.flutter.plugin.common.MethodChannel.Result;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import org.json.JSONException;
@@ -27,12 +26,7 @@ public class OneSignalUser extends FlutterMessengerResponder
         return sharedInstance;
     }
 
-    // Native Android fires each invalidation once, unlike iOS which replays pending asks to new
-    // listeners. Kept until a token is stored so a hot restart or listener re-add still sees it.
-    private final LinkedHashSet<String> pendingJwtInvalidated = new LinkedHashSet<>();
-    private boolean jwtInvalidatedListenerRegistered;
-    // Guarded by pendingJwtInvalidated. A send to a detached engine is dropped, so skip it.
-    private boolean engineDetached;
+    private volatile boolean jwtInvalidatedListenerAdded;
 
     private OneSignalUser() {}
 
@@ -42,21 +36,10 @@ public class OneSignalUser extends FlutterMessengerResponder
     }
 
     void onAttachedToActivity(BinaryMessenger activityMessenger) {
-        synchronized (pendingJwtInvalidated) {
-            boolean rebound = rebindChannelToEngine(activityMessenger, "OneSignal#user", this);
-            boolean wasDetached = engineDetached;
-            engineDetached = false;
-            // Dart may have subscribed before the channel moved to this engine, so that replay went nowhere.
-            if (rebound || wasDetached) sendPendingJwtInvalidated();
-        }
-    }
-
-    void onDetachedFromEngine(BinaryMessenger detachingMessenger) {
-        synchronized (pendingJwtInvalidated) {
-            // A background engine detaching leaves the bound UI engine live.
-            if (detachingMessenger != null && detachingMessenger != this.messenger) return;
-            engineDetached = true;
-        }
+        boolean rebound = rebindChannelToEngine(activityMessenger, "OneSignal#user", this);
+        // Dart may have subscribed while the channel still pointed at a background engine, so
+        // native's replay went there. Re-adding replays unanswered asks to the UI engine.
+        if (rebound && jwtInvalidatedListenerAdded) OneSignal.addUserJwtInvalidatedListener(this);
     }
 
     @Override
@@ -98,7 +81,6 @@ public class OneSignalUser extends FlutterMessengerResponder
     private void lifecycleInit(Result result) {
         OneSignal.getUser().removeObserver(this);
         OneSignal.getUser().addObserver(this);
-        registerJwtInvalidatedListener();
         replySuccess(result, null);
     }
 
@@ -218,52 +200,18 @@ public class OneSignalUser extends FlutterMessengerResponder
         }
     }
 
-    private synchronized void registerJwtInvalidatedListener() {
-        if (jwtInvalidatedListenerRegistered) return;
-        try {
-            OneSignal.addUserJwtInvalidatedListener(this);
-        } catch (IllegalStateException e) {
-            // Native throws before init has started; lifecycleInit registers once it runs.
-            Logging.debug("JWT invalidated listener deferred until OneSignal is initialized", null);
-            return;
-        }
-        jwtInvalidatedListenerRegistered = true;
-    }
-
+    // Re-added on every Dart subscribe: native keeps one registration and replays unanswered asks,
+    // which a hot restart needs since it drops the Dart listeners while this one stays registered.
     private void addJwtInvalidatedListener(Result result) {
-        registerJwtInvalidatedListener();
-        synchronized (pendingJwtInvalidated) {
-            sendPendingJwtInvalidated();
-        }
+        OneSignal.addUserJwtInvalidatedListener(this);
+        jwtInvalidatedListenerAdded = true;
         replySuccess(result, null);
-    }
-
-    void clearPendingJwtInvalidated(String externalId) {
-        if (externalId == null) return;
-        synchronized (pendingJwtInvalidated) {
-            pendingJwtInvalidated.remove(externalId);
-        }
     }
 
     @Override
     public void onUserJwtInvalidated(UserJwtInvalidatedEvent event) {
-        String externalId = event.getExternalId();
-        synchronized (pendingJwtInvalidated) {
-            pendingJwtInvalidated.add(externalId);
-            sendJwtInvalidated(externalId);
-        }
-    }
-
-    private void sendPendingJwtInvalidated() {
-        for (String externalId : pendingJwtInvalidated) {
-            sendJwtInvalidated(externalId);
-        }
-    }
-
-    private void sendJwtInvalidated(String externalId) {
-        if (engineDetached) return;
         HashMap<String, Object> hash = new HashMap<>();
-        hash.put("externalId", externalId);
+        hash.put("externalId", event.getExternalId());
         invokeMethodOnUiThread("OneSignal#onUserJwtInvalidated", hash);
     }
 }
