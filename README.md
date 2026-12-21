@@ -6,7 +6,7 @@
 
 <p align="center">OneSignal is a customer engagement platform for email, push, SMS, and in-app messages.</p>
 
-<p align="center">Push notifications, in-app messages, and Live Activities for Flutter apps.</p>
+<p align="center">This plugin adds the OneSignal SDK to your Flutter app, including support for Live Activities.</p>
 
 ## Install
 
