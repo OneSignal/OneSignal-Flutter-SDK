@@ -78,7 +78,7 @@ jobs:
 
   update_version:
     needs: [determine_version, prep]
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     outputs:
       flutter_from: ${{ steps.current_versions.outputs.flutter_from }}
       android_from: ${{ steps.current_versions.outputs.android_from }}
@@ -129,8 +129,7 @@ jobs:
           fi
 
           # Update build.gradle with new version
-          # macOS sed syntax
-          sed -i '' -E "s|^def oneSignalVersion = ['\"][^'\"]*['\"]|def oneSignalVersion = '${VERSION}'|" android/build.gradle
+          sed -i -E "s|^def oneSignalVersion = ['\"][^'\"]*['\"]|def oneSignalVersion = '${VERSION}'|" android/build.gradle
           echo "✓ Updated android/build.gradle with Android SDK ${VERSION}"
 
           # Only commit if there are changes
@@ -153,8 +152,7 @@ jobs:
           fi
 
           # Update Package.swift with new version
-          # macOS sed syntax
-          sed -i '' "s|\.package(url: \"https://github.com/OneSignal/OneSignal-XCFramework\", exact: \"[^\"]*\")|.package(url: \"https://github.com/OneSignal/OneSignal-XCFramework\", exact: \"${VERSION}\")|" ios/onesignal_flutter/Package.swift
+          sed -i "s|\.package(url: \"https://github.com/OneSignal/OneSignal-XCFramework\", exact: \"[^\"]*\")|.package(url: \"https://github.com/OneSignal/OneSignal-XCFramework\", exact: \"${VERSION}\")|" ios/onesignal_flutter/Package.swift
           if ! grep -qF "OneSignal-XCFramework\", exact: \"${VERSION}\"" ios/onesignal_flutter/Package.swift; then
             echo "::error::Failed to update iOS SDK version in Package.swift to ${VERSION}"
             exit 1
@@ -176,22 +174,22 @@ jobs:
           WRAPPER_VERSION=$(echo "$BASE_VERSION" | awk -F'.' '{printf "%02d%02d%02d", $1, $2, $3}')
 
           # Update pubspec.yaml version
-          sed -i '' "s/^version:.*/version: $NEW_VERSION/" pubspec.yaml
+          sed -i "s/^version:.*/version: $NEW_VERSION/" pubspec.yaml
           echo "✓ Updated pubspec.yaml version to ${NEW_VERSION}"
 
           # Update podspec version
-          sed -i '' "s|s\.version[[:space:]]*=[[:space:]]*'[^']*'|s.version          = '${NEW_VERSION}'|" ios/onesignal_flutter.podspec
+          sed -i "s|s\.version[[:space:]]*=[[:space:]]*'[^']*'|s.version          = '${NEW_VERSION}'|" ios/onesignal_flutter.podspec
           echo "✓ Updated ios/onesignal_flutter.podspec version to ${NEW_VERSION}"
 
           # Update android build.gradle version
-          sed -i '' "s|^version '[^']*'|version '${NEW_VERSION}'|" android/build.gradle
+          sed -i "s|^version '[^']*'|version '${NEW_VERSION}'|" android/build.gradle
           echo "✓ Updated android/build.gradle version to ${NEW_VERSION}"
 
           # Update OneSignalPlugin.java wrapper version
-          sed -i '' "s/OneSignalWrapper\.setSdkVersion(\"[^\"]*\")/OneSignalWrapper.setSdkVersion(\"$WRAPPER_VERSION\")/g" android/src/main/java/com/onesignal/flutter/OneSignalPlugin.java
+          sed -i "s/OneSignalWrapper\.setSdkVersion(\"[^\"]*\")/OneSignalWrapper.setSdkVersion(\"$WRAPPER_VERSION\")/g" android/src/main/java/com/onesignal/flutter/OneSignalPlugin.java
 
           # Update OneSignalPlugin.m wrapper version
-          sed -i '' "s/OneSignalWrapper\.sdkVersion = @\"[^\"]*\"/OneSignalWrapper.sdkVersion = @\"$WRAPPER_VERSION\"/g" ios/onesignal_flutter/Sources/onesignal_flutter/OneSignalPlugin.m
+          sed -i "s/OneSignalWrapper\.sdkVersion = @\"[^\"]*\"/OneSignalWrapper.sdkVersion = @\"$WRAPPER_VERSION\"/g" ios/onesignal_flutter/Sources/onesignal_flutter/OneSignalPlugin.m
 
           # Only commit if there are changes
           git add -A
