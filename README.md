@@ -4,6 +4,8 @@
 
 <h1 align="center">OneSignal Flutter SDK</h1>
 
+<p align="center">OneSignal is a customer engagement platform for email, push, SMS, and in-app messages.</p>
+
 <p align="center">Push notifications, in-app messages, and Live Activities for Flutter apps.</p>
 
 ## Install

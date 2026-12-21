@@ -1,5 +1,5 @@
 name: onesignal_flutter
-description: OneSignal is a free push notification service for mobile apps. This plugin makes it easy to integrate your flutter app with OneSignal
+description: OneSignal is a customer engagement platform for email, push, SMS, and in-app messages. This plugin makes it easy to integrate your Flutter app with OneSignal.
 version: 5.9.1
 homepage: https://github.com/OneSignal/OneSignal-Flutter-SDK
 
