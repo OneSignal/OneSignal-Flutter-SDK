@@ -61,14 +61,11 @@ class OneSignal {
   /// switching the user context to that specific user.
   ///
   /// Pass the [jwt] your backend generated for this user when Identity
-  /// Verification is enabled for the app. An empty [jwt], or one containing a
-  /// NUL, is treated as none.
+  /// Verification is enabled for the app. An empty [jwt] is treated as none.
   ///
   /// An empty [externalId] goes to native, which logs it and ignores it.
   static Future<void> login(String externalId, [String? jwt]) async {
-    final token = jwt == null || jwt.isEmpty || jwt.contains('\u0000')
-        ? null
-        : jwt;
+    final token = jwt == null || jwt.isEmpty ? null : jwt;
     return await _channel.invokeMethod('OneSignal#login', {
       'externalId': externalId,
       'jwt': token,
@@ -86,23 +83,14 @@ class OneSignal {
   /// (see `OneSignal.User.addJwtInvalidatedListener`). Requests held while the
   /// token was invalid are sent once a valid one is supplied.
   static Future<void> updateUserJwt(String externalId, String token) async {
-    if (_isMissingJwtArg(externalId, 'updateUserJwt: externalId') ||
-        _isMissingJwtArg(token, 'updateUserJwt: token')) {
+    if (isMissing(externalId, 'updateUserJwt: externalId') ||
+        isMissing(token, 'updateUserJwt: token')) {
       return;
     }
     return await _channel.invokeMethod('OneSignal#updateUserJwt', {
       'externalId': externalId,
       'token': token,
     });
-  }
-
-  // Native treats a value containing a NUL as missing and stores nothing.
-  static bool _isMissingJwtArg(String value, String api) {
-    if (value.contains('\u0000')) {
-      logError('$api contains a NUL');
-      return true;
-    }
-    return isMissing(value, api);
   }
 
   /// Logout the user previously logged in via [login]. The user property now
