@@ -50,9 +50,8 @@ Future<void> main() async {
     ),
   );
 
-  // Restore cached SDK states after init fully completes
+  // Restore cached SDK state after init fully completes
   OneSignal.InAppMessages.paused(prefs.iamPaused);
-  OneSignal.Location.setShared(prefs.locationShared);
 
   // Register IAM listeners
   OneSignal.InAppMessages.addWillDisplayListener((event) {

@@ -3,8 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 class PreferencesService {
   static const _keyConsentRequired = 'consent_required';
   static const _keyPrivacyConsent = 'privacy_consent';
-  static const _keyExternalUserId = 'external_user_id';
-  static const _keyLocationShared = 'location_shared';
   static const _keyIamPaused = 'iam_paused';
   static const _keyLanguage = 'language';
 
@@ -23,18 +21,6 @@ class PreferencesService {
   bool get privacyConsent => _prefs.getBool(_keyPrivacyConsent) ?? false;
   Future<void> setPrivacyConsent(bool value) =>
       _prefs.setBool(_keyPrivacyConsent, value);
-
-  // External user ID
-  String? get externalUserId => _prefs.getString(_keyExternalUserId);
-  Future<void> setExternalUserId(String? value) {
-    if (value == null) return _prefs.remove(_keyExternalUserId);
-    return _prefs.setString(_keyExternalUserId, value);
-  }
-
-  // Location shared
-  bool get locationShared => _prefs.getBool(_keyLocationShared) ?? false;
-  Future<void> setLocationShared(bool value) =>
-      _prefs.setBool(_keyLocationShared, value);
 
   // In-app messaging paused
   bool get iamPaused => _prefs.getBool(_keyIamPaused) ?? false;

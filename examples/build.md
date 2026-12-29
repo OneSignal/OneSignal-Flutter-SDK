@@ -126,7 +126,6 @@ OneSignal.LiveActivities.setupDefault(
   ),
 );
 OneSignal.InAppMessages.paused(prefs.iamPaused);
-OneSignal.Location.setShared(prefs.locationShared);
 ```
 
 `main.dart` also registers listeners before `runApp()`:
@@ -135,20 +134,18 @@ OneSignal.Location.setShared(prefs.locationShared);
 - `TooltipHelper().init()` fetches tooltip content in the background.
 - `appId` comes from `ONESIGNAL_APP_ID` in `env/.env`, falling back to `1154c350-e715-4b71-a58b-1b84b6745baa`.
 
-`PreferencesService` is the source of truth for restored UI state. In `AppViewModel.loadInitialState(appId)`, read UI state from `_prefs` (not from the SDK):
+The SDK keeps the external ID and location shared across launches, so the demo does not store them. In `AppViewModel.loadInitialState(appId)`, read those from the SDK and the rest from `_prefs`:
 ```dart
 _consentRequired = _prefs.consentRequired;
 _privacyConsentGiven = _prefs.privacyConsent;
-_externalUserId = _prefs.externalUserId;
 _iamPaused = _prefs.iamPaused;
-_locationShared = _prefs.locationShared;
+_language = _prefs.language;
 
-if (_externalUserId != null) {
-  OneSignal.login(_externalUserId!);
-}
+_externalUserId = await OneSignal.User.getExternalId();
+_locationShared = await OneSignal.Location.isShared();
 ```
 
-The cached `externalUserId` is the only value that drives an SDK call inside `loadInitialState()` -- it triggers `OneSignal.login(...)` so the SDK identity matches the persisted UI state. Push subscription id, opted-in flag, token, and permission are then read from the live SDK state, and the OneSignal ID is fetched via `OneSignal.User.getOnesignalId()`.
+iOS reports no external ID while consent is required and not given, so it is read again when consent is given or no longer required. Push subscription id, opted-in flag, token, and permission are also read from the live SDK state, and the OneSignal ID is fetched via `OneSignal.User.getOnesignalId()`.
 
 ### Observers
 
