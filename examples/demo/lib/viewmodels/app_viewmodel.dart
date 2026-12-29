@@ -159,15 +159,8 @@ class AppViewModel extends ChangeNotifier {
 
     _consentRequired = _prefs.consentRequired;
     _privacyConsentGiven = _prefs.privacyConsent;
-    _externalUserId = _prefs.externalUserId;
-
     _iamPaused = _prefs.iamPaused;
-    _locationShared = _prefs.locationShared;
     _language = _prefs.language;
-
-    if (_externalUserId != null) {
-      OneSignal.login(_externalUserId!);
-    }
 
     _pushSubscriptionId = OneSignal.User.pushSubscription.id;
     _pushEnabled = OneSignal.User.pushSubscription.optedIn ?? false;
@@ -177,7 +170,9 @@ class AppViewModel extends ChangeNotifier {
     final onesignalId = await OneSignal.User.getOnesignalId();
     _oneSignalId = onesignalId;
     _observedOnesignalId ??= onesignalId;
-    _observedExternalId ??= await OneSignal.User.getExternalId();
+    _externalUserId = await OneSignal.User.getExternalId();
+    _observedExternalId ??= _externalUserId;
+    _locationShared = await OneSignal.Location.isShared();
 
     notifyListeners();
 
@@ -265,7 +260,6 @@ class AppViewModel extends ChangeNotifier {
 
       if (userData.externalId != null) {
         _externalUserId = userData.externalId;
-        await _prefs.setExternalUserId(userData.externalId);
       }
     } catch (e) {
       debugPrint('fetchUserDataFromApi error: $e');
@@ -290,7 +284,6 @@ class AppViewModel extends ChangeNotifier {
 
     try {
       await OneSignal.login(externalUserId);
-      await _prefs.setExternalUserId(externalUserId);
       await _resetLanguagePicker();
       LogService.info('Logged in as: $externalUserId');
       // The User observer runs fetchUserDataFromApi once the new onesignalId
@@ -313,7 +306,6 @@ class AppViewModel extends ChangeNotifier {
 
     try {
       await OneSignal.logout();
-      await _prefs.setExternalUserId(null);
       await _resetLanguagePicker();
       LogService.info('Logged out');
     } catch (e) {
@@ -353,6 +345,7 @@ class AppViewModel extends ChangeNotifier {
     if (!value) {
       _privacyConsentGiven = false;
       await _prefs.setPrivacyConsent(false);
+      await _readExternalUserId();
     }
     notifyListeners();
   }
@@ -361,7 +354,14 @@ class AppViewModel extends ChangeNotifier {
     _privacyConsentGiven = value;
     OneSignal.consentGiven(value);
     await _prefs.setPrivacyConsent(value);
+    if (value) await _readExternalUserId();
     notifyListeners();
+  }
+
+  // iOS reports no external ID while consent is missing, so the value read at
+  // launch can be stale.
+  Future<void> _readExternalUserId() async {
+    _externalUserId = await OneSignal.User.getExternalId();
   }
 
   // Push
@@ -625,7 +625,6 @@ class AppViewModel extends ChangeNotifier {
   Future<void> setLocationShared(bool shared) async {
     _locationShared = shared;
     OneSignal.Location.setShared(shared);
-    await _prefs.setLocationShared(shared);
     notifyListeners();
     LogService.info('Location sharing ${shared ? "enabled" : "disabled"}');
   }
