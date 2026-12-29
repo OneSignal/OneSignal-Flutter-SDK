@@ -19,7 +19,7 @@ Create a new Flutter project at `examples/demo/` (relative to the SDK repo root)
 - Reference the OneSignal Flutter SDK via path dependency:
   ```yaml
   onesignal_flutter:
-    path: ../../
+    path: ../onesignal_flutter
   ```
 
 App bar logo: render via `flutter_svg` with `centerTitle: true` on `AppBar`.
@@ -37,7 +37,7 @@ dependencies:
   flutter:
     sdk: flutter
   onesignal_flutter:
-    path: ../../
+    path: ../onesignal_flutter
   provider: ^6.1.0
   shared_preferences: ^2.3.0
   http: ^1.2.0
