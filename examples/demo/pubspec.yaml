@@ -11,7 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   onesignal_flutter:
-    path: ../../
+    path: ../onesignal_flutter
   provider: ^6.1.0
   shared_preferences: ^2.3.0
   http: ^1.2.0

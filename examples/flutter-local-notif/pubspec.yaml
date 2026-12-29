@@ -13,7 +13,7 @@ dependencies:
   flutter_local_notifications: ^22.1.0
   http: ^1.6.0
   onesignal_flutter:
-    path: ../..
+    path: ../onesignal_flutter
   timezone: ^0.11.1
 
 dev_dependencies:
