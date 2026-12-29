@@ -170,6 +170,7 @@ class AppTheme {
         ),
         labelStyle: const TextStyle(color: AppColors.osGrey600),
         hintStyle: const TextStyle(color: AppColors.osGrey500),
+        alignLabelWithHint: true,
         isDense: true,
         constraints: const BoxConstraints(minHeight: 44),
         contentPadding: const EdgeInsets.symmetric(
