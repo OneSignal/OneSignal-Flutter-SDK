@@ -10,6 +10,9 @@ on:
       - main
       - rel/**
 
+permissions:
+  contents: read
+
 jobs:
   publish:
     if: |
@@ -32,6 +35,9 @@ jobs:
 
   create-release:
     needs: publish
+    permissions:
+      contents: write
+      pull-requests: read
     uses: OneSignal/sdk-shared/.github/workflows/github-release.yml@main
     secrets:
       GH_PUSH_TOKEN: ${{ secrets.GH_PUSH_TOKEN }}
